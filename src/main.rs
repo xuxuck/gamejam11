@@ -1,11 +1,12 @@
 mod level;
 mod entity;
 mod grid;
+pub mod tile;
 
 use raylib::prelude::*;
-use crate::level::LevelState;
+use crate::level::{LevelModel, LevelState};
 
-fn main() {
+fn main() -> anyhow::Result<()> {
     let (mut rl, thread) = init()
         .size(1920, 1080)
         .title("working title")
@@ -14,7 +15,7 @@ fn main() {
     rl.set_target_fps(60);
 
     let mut state = GameState {
-        current_level: LevelState::new(Vector2::new(100.0, 200.0), 8, 8, 4, 4)
+        current_level: LevelState::new(Vector2::new(100.0, 200.0), Vector2::new(40.0, 40.0), LevelModel::load(1)?)
     };
 
     while !rl.window_should_close() {
@@ -26,6 +27,7 @@ fn main() {
 
         state.draw(&mut d);
     }
+    Ok(())
 }
 
 fn poll(rl: &RaylibHandle) -> Vec<Action> {

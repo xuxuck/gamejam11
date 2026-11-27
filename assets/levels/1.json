@@ -1,0 +1,19 @@
+{
+  "w": 8,
+  "h": 8,
+  "entities": {
+    "p": "player",
+    "w": "wall",
+    "e": "exit"
+  },
+  "level": [
+    "wwwwwwww",
+    "w      w",
+    "w      w",
+    "w     pw",
+    "w      w",
+    "w      w",
+    "e      w",
+    "wwwwwwww"
+  ]
+}
