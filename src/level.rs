@@ -2,7 +2,8 @@ use raylib::prelude::*;
 use serde::Deserialize;
 use std::collections::HashMap;
 use anyhow::bail;
-use crate::{Action, Dir};
+use raylib::ffi::CSSPalette;
+use crate::{Action, Assets, Dir};
 use crate::entity::{EntityKind, PlayerState, ENTITY_KEYS};
 use crate::grid::GridTransform;
 use crate::tile::Tile;
@@ -38,7 +39,14 @@ impl LevelState {
             cell_size,
         }
     }
-    pub fn draw(&self, d: &mut impl RaylibDraw) {
+    pub fn draw(&self, d: &mut impl RaylibDraw, assets: &Assets) {
+        for cells_x in 0..self.cells_x {
+            for cells_y in 0..self.cells_y {
+                let p = self.transform().to_screen(Vector2::new(cells_x as f32, cells_y as f32));
+                let dest = Rectangle::new(p.x, p.y, self.cell_size.x, self.cell_size.y);
+                assets.floor.draw(d, ((cells_x + cells_y) % 4) as u32, dest, Color::WHITE)
+            }
+        }
         self.draw_grid(d);
         self.player().draw(d, &self.transform());
     }

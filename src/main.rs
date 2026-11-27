@@ -2,9 +2,11 @@ mod level;
 mod entity;
 mod grid;
 pub mod tile;
+pub mod sprite_sheet;
 
 use raylib::prelude::*;
 use crate::level::{LevelModel, LevelState};
+use crate::sprite_sheet::SpriteSheet;
 
 fn main() -> anyhow::Result<()> {
     let (mut rl, thread) = init()
@@ -12,10 +14,16 @@ fn main() -> anyhow::Result<()> {
         .title("working title")
         .build();
 
+    let assets = Assets {
+        floor: SpriteSheet::load(&mut rl, &thread, "assets/sprites/metal_ground.png", 16, 16)?,
+        player: SpriteSheet::load(&mut rl, &thread, "assets/sprites/player.png", 32, 32)?,
+    };
+
+
     rl.set_target_fps(60);
 
     let mut state = GameState {
-        current_level: LevelState::new(Vector2::new(100.0, 200.0), Vector2::new(40.0, 40.0), LevelModel::load(1)?)
+        current_level: LevelState::new(Vector2::new(100.0, 200.0), Vector2::new(32.0, 32.0), LevelModel::load(1)?)
     };
 
     while !rl.window_should_close() {
@@ -25,7 +33,7 @@ fn main() -> anyhow::Result<()> {
         d.clear_background(Color::BLACK);
         d.draw_text("Hello, world", 100, 100, 40, Color::WHITE);
 
-        state.draw(&mut d);
+        state.draw(&mut d, &assets);
     }
     Ok(())
 }
@@ -51,8 +59,8 @@ struct GameState {
 }
 
 impl GameState {
-    fn draw(&self, d: &mut impl RaylibDraw) {
-        self.current_level.draw(d);
+    fn draw(&self, d: &mut impl RaylibDraw, assets: &Assets) {
+        self.current_level.draw(d, assets);
     }
 
     fn update(&mut self, dt: f32, actions: &[Action]) {
@@ -63,4 +71,9 @@ impl GameState {
 enum Dir { Up, Down, Left, Right }
 enum Action {
     Move(Dir),
+}
+
+struct Assets {
+    floor: SpriteSheet,
+    player: SpriteSheet,
 }
