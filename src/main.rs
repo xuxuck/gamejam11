@@ -4,9 +4,9 @@ mod grid;
 pub mod tile;
 pub mod sprite_sheet;
 
-use raylib::prelude::*;
 use crate::level::{LevelModel, LevelState};
 use crate::sprite_sheet::SpriteSheet;
+use raylib::prelude::*;
 
 fn main() -> anyhow::Result<()> {
     let (mut rl, thread) = init()
@@ -23,7 +23,7 @@ fn main() -> anyhow::Result<()> {
     rl.set_target_fps(60);
 
     let mut state = GameState {
-        current_level: LevelState::new(Vector2::new(100.0, 200.0), Vector2::new(32.0, 32.0), LevelModel::load(1)?)
+        current_level: LevelState::new(Vector2::new(100.0, 200.0), Vector2::new(100.0, 100.0), LevelModel::load(1)?)
     };
 
     while !rl.window_should_close() {
@@ -68,6 +68,7 @@ impl GameState {
     }
 }
 
+#[derive(Debug, Copy, Clone, PartialEq)]
 enum Dir { Up, Down, Left, Right }
 enum Action {
     Move(Dir),

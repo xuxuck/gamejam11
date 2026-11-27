@@ -1,12 +1,12 @@
+use crate::entity::player::PlayerState;
+use crate::entity::{ENTITY_KEYS, EntityKind};
+use crate::grid::GridTransform;
+use crate::tile::Tile;
+use crate::{Action, Assets};
+use anyhow::bail;
 use raylib::prelude::*;
 use serde::Deserialize;
 use std::collections::HashMap;
-use anyhow::bail;
-use raylib::ffi::CSSPalette;
-use crate::{Action, Assets, Dir};
-use crate::entity::{EntityKind, PlayerState, ENTITY_KEYS};
-use crate::grid::GridTransform;
-use crate::tile::Tile;
 
 pub struct LevelState {
     pos: Vector2,
@@ -48,17 +48,14 @@ impl LevelState {
             }
         }
         self.draw_grid(d);
-        self.player().draw(d, &self.transform());
+        self.player().draw(d, &self.transform(), assets);
     }
 
     pub fn update(&mut self, dt: f32, actions: &[Action]) {
         if !self.player().is_moving() {
             for action in actions {
                 match action {
-                    Action::Move(Dir::Left) => self.player_mut().position_x -= 1,
-                    Action::Move(Dir::Right) => self.player_mut().position_x += 1,
-                    Action::Move(Dir::Up) => self.player_mut().position_y -= 1,
-                    Action::Move(Dir::Down) => self.player_mut().position_y += 1,
+                    Action::Move(dir) => self.player_mut().r#move(*dir),
                 }
             }
         }
@@ -150,9 +147,9 @@ mod test {
         let level: LevelModel = serde_json::from_str(&text).expect("failed to parse level");
 
         assert_eq!(level.entity_map[&'p'], "player");
-        assert_eq!(level.level.len(), level.h as usize, "row count != h");
+        assert_eq!(level.level.len(), level.h, "row count != h");
         for (i, row) in level.level.iter().enumerate() {
-            assert_eq!(row.chars().count(), level.w as usize, "row {i} width != w");
+            assert_eq!(row.chars().count(), level.w, "row {i} width != w");
         }
     }
 }
