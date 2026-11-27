@@ -1,7 +1,6 @@
 use crate::Action;
 use crate::assets::Assets;
-use crate::entity::player::PlayerState;
-use crate::entity::{ENTITY_KEYS, EntityKind};
+use crate::entity::{ENTITY_KEYS, Entity, EntityKind};
 use crate::grid::GridTransform;
 use crate::tile::Tile;
 use anyhow::bail;
@@ -15,7 +14,7 @@ pub struct LevelState {
     cells_y: usize,
     cell_size: Vector2,
     tiles: Vec<Tile>,
-    entities: Vec<EntityKind>
+    entities: Vec<Entity>
 }
 
 
@@ -28,8 +27,8 @@ impl LevelState {
             let x = idx % model.w;
             let y = idx / model.h;
             let key = model.entity_map.get(&slot);
-            key.and_then(|k| EntityKind::new(x, y, k))
-        }).collect::<Vec<EntityKind>>();
+            key.and_then(|k| Entity::new(x, y, k))
+        }).collect::<Vec<Entity>>();
 
         Self {
             pos,
@@ -50,18 +49,27 @@ impl LevelState {
             }
         }
         self.draw_grid(d);
-        self.player().draw(d, &self.transform(), assets);
+        self.entities.iter().for_each(|e| {
+            e.draw(d, &self.transform(), assets);
+        });
     }
 
     pub fn update(&mut self, dt: f32, actions: &[Action]) {
-        if !self.player().is_moving() {
+        self.entities.iter_mut().for_each(|e| {
             for action in actions {
-                match action {
-                    Action::Move(dir) => self.player_mut().r#move(*dir),
+                match &e.kind {
+                    EntityKind::Player(_) => match action {
+                        Action::Move(dir) => {
+                            if !e.is_moving() {
+                                e.r#move(*dir);
+                            }
+                        },
+                    }
+                    _ => {}
                 }
             }
-        }
-        self.player_mut().update(dt);
+        });
+        self.entities.iter_mut().for_each(|e| e.update(dt));
     }
     fn draw_grid(&self, d: &mut impl RaylibDraw) {
         draw_grid(d, self.pos, self.cell_size, self.cells_x, self.cells_y);
@@ -70,19 +78,8 @@ impl LevelState {
     fn transform(&self) -> GridTransform {
         GridTransform { origin: self.pos, cell_size: self.cell_size }
     }
-
-    fn player(&self) -> &PlayerState {
-        self.entities.iter().find_map(|e| match e {
-            EntityKind::Player(player) => Some(player),
-            _ => None
-        }).expect("Every level must have a player")
-    }
-
-    fn player_mut(&mut self) -> &mut PlayerState {
-        self.entities.iter_mut().find_map(|e| match e {
-            EntityKind::Player(player) => Some(player),
-            _ => None
-        }).expect("Every level must have a player")
+    fn try_move() -> bool {
+        true
     }
 }
 

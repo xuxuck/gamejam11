@@ -1,6 +1,15 @@
 pub(crate) mod player;
 
+use crate::Dir;
+use crate::assets::Assets;
+use crate::entity::EntityKind::Player;
+use crate::grid::GridTransform;
+use crate::sprite_sheet::SpriteSheet;
 use player::PlayerState;
+use raylib::color::Color;
+use raylib::drawing::RaylibDraw;
+use raylib::ffi::Vector2;
+use raylib::math::Rectangle;
 
 const ENTITY_PLAYER: &str = "player";
 const ENTITY_BOX: &str = "box";
@@ -11,12 +20,65 @@ pub enum EntityKind {
     Player(PlayerState),
     Box,
 }
-
 impl EntityKind {
-    pub fn new(position_x: usize, position_y: usize, key: impl AsRef<str>) -> Option<EntityKind> {
+    pub fn new(key: impl AsRef<str>) -> Option<EntityKind> {
         match key.as_ref() {
-            ENTITY_PLAYER => Some(EntityKind::Player(PlayerState::new(position_x, position_y))),
+            ENTITY_PLAYER => Some(EntityKind::Player(PlayerState::new())),
             _ => None
+        }
+    }
+}
+
+pub struct Entity {
+    pub kind: EntityKind,
+    x: usize,
+    y: usize,
+    visual_position: Vector2,
+}
+impl Entity {
+    pub fn new(x: usize, y: usize, key: impl AsRef<str>) -> Option<Self> {
+        EntityKind::new(key).map(|kind| Self { kind, x, y, visual_position: Vector2::new(x as f32, y as f32) })
+    }
+    /// Updates the position and potentially the direction
+    pub fn r#move(&mut self, dir: Dir) {
+        match dir {
+            Dir::Left => self.x -= 1,
+            Dir::Right => self.x += 1,
+            Dir::Up => self.y -= 1,
+            Dir::Down => self.y += 1,
+        }
+        if let Player(state) = &mut self.kind { state.r#move(dir) }
+    }
+
+    pub fn draw(&self, d: &mut impl RaylibDraw, t: &GridTransform, assets: &Assets) {
+        let p = t.to_screen(self.visual_position);
+        let target = Rectangle::new(p.x, p.y, t.cell_size.x, t.cell_size.y);
+        let (sprite_sheet, idx) = self.sprite(assets);
+        sprite_sheet.draw(d, idx, target, Color::WHITE);
+    }
+    pub fn update(&mut self, dt: f32) {
+        const SPEED: f32 = 4.0; // cells per second
+
+        let target = Vector2::new(self.x as f32, self.y as f32);
+        let offset = target - self.visual_position;
+        let dist = offset.length();
+        let step = SPEED * dt;
+
+        if dist <= step {
+            self.visual_position = target;
+        } else {
+            self.visual_position += offset.scale(step / dist);
+        }
+    }
+    pub fn is_moving(&self) -> bool {
+        let target = Vector2::new(self.x as f32, self.y as f32);
+        self.visual_position != target
+    }
+
+    fn sprite<'a>(&'a self, assets: &'a Assets) -> (&'a SpriteSheet, u32) {
+        match &self.kind {
+            Player(state) => assets.player(state.dir),
+            EntityKind::Box => assets.floor(0),
         }
     }
 }
