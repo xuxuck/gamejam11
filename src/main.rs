@@ -1,4 +1,9 @@
+mod level;
+mod entity;
+mod grid;
+
 use raylib::prelude::*;
+use crate::level::LevelState;
 
 fn main() {
     let (mut rl, thread) = init()
@@ -8,9 +13,52 @@ fn main() {
 
     rl.set_target_fps(60);
 
+    let mut state = GameState {
+        current_level: LevelState::new(Vector2::new(100.0, 200.0), 8, 8, 4, 4)
+    };
+
     while !rl.window_should_close() {
+        let messages = poll(&rl);
+        state.update(rl.get_frame_time(), &messages);
         let mut d = rl.begin_drawing(&thread);
         d.clear_background(Color::BLACK);
         d.draw_text("Hello, world", 100, 100, 40, Color::WHITE);
+
+        state.draw(&mut d);
     }
+}
+
+fn poll(rl: &RaylibHandle) -> Vec<Action> {
+    let mut messages = Vec::new();
+    let binds = [
+        (KeyboardKey::KEY_A, Action::Move(Dir::Left)),
+        (KeyboardKey::KEY_D, Action::Move(Dir::Right)),
+        (KeyboardKey::KEY_W, Action::Move(Dir::Up)),
+        (KeyboardKey::KEY_S, Action::Move(Dir::Down)),
+    ];
+    for (key, msg) in binds {
+        if rl.is_key_pressed(key) {
+            messages.push(msg);
+        }
+    }
+    messages
+}
+
+struct GameState {
+    current_level: LevelState,
+}
+
+impl GameState {
+    fn draw(&self, d: &mut impl RaylibDraw) {
+        self.current_level.draw(d);
+    }
+
+    fn update(&mut self, dt: f32, actions: &[Action]) {
+        self.current_level.update(dt, actions);
+    }
+}
+
+enum Dir { Up, Down, Left, Right }
+enum Action {
+    Move(Dir),
 }
