@@ -1,5 +1,6 @@
+use crate::Dir;
+use crate::assets::Assets;
 use crate::grid::GridTransform;
-use crate::{Assets, Dir};
 use raylib::color::Color;
 use raylib::drawing::RaylibDraw;
 use raylib::ffi::Vector2;
@@ -25,7 +26,8 @@ impl PlayerState {
     pub fn draw(&self, d: &mut impl RaylibDraw, t: &GridTransform, assets: &Assets) {
         let p = t.to_screen(self.visual_position);
         let target = Rectangle::new(p.x, p.y, t.cell_size.x, t.cell_size.y);
-        assets.player.draw(d, self.sprite_index(), target, Color::WHITE);
+        let (sprite_sheet, idx) = assets.player(self.dir);
+        sprite_sheet.draw(d, idx, target, Color::WHITE);
     }
     pub fn update(&mut self, dt: f32) {
         const SPEED: f32 = 4.0; // cells per second
@@ -55,14 +57,5 @@ impl PlayerState {
     pub fn is_moving(&self) -> bool {
         let target = Vector2::new(self.position_x as f32, self.position_y as f32);
         self.visual_position != target
-    }
-
-    fn sprite_index(&self) -> u32 {
-        match self.dir {
-            Dir::Up => 1,
-            Dir::Down => 0,
-            Dir::Left => 3,
-            Dir::Right => 2,
-        }
     }
 }

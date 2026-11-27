@@ -1,8 +1,9 @@
+use crate::Action;
+use crate::assets::Assets;
 use crate::entity::player::PlayerState;
 use crate::entity::{ENTITY_KEYS, EntityKind};
 use crate::grid::GridTransform;
 use crate::tile::Tile;
-use crate::{Action, Assets};
 use anyhow::bail;
 use raylib::prelude::*;
 use serde::Deserialize;
@@ -44,7 +45,8 @@ impl LevelState {
             for cells_y in 0..self.cells_y {
                 let p = self.transform().to_screen(Vector2::new(cells_x as f32, cells_y as f32));
                 let dest = Rectangle::new(p.x, p.y, self.cell_size.x, self.cell_size.y);
-                assets.floor.draw(d, ((cells_x + cells_y) % 4) as u32, dest, Color::WHITE)
+                let (sprite_sheet, idx) = assets.floor((cells_x + cells_y) as u32);
+                sprite_sheet.draw(d, idx, dest, Color::WHITE)
             }
         }
         self.draw_grid(d);

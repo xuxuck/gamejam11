@@ -3,9 +3,10 @@ mod entity;
 mod grid;
 pub mod tile;
 pub mod sprite_sheet;
+mod assets;
 
 use crate::level::{LevelModel, LevelState};
-use crate::sprite_sheet::SpriteSheet;
+use assets::Assets;
 use raylib::prelude::*;
 
 fn main() -> anyhow::Result<()> {
@@ -14,10 +15,7 @@ fn main() -> anyhow::Result<()> {
         .title("working title")
         .build();
 
-    let assets = Assets {
-        floor: SpriteSheet::load(&mut rl, &thread, "assets/sprites/metal_ground.png", 16, 16)?,
-        player: SpriteSheet::load(&mut rl, &thread, "assets/sprites/player.png", 32, 32)?,
-    };
+    let assets = Assets::load(&mut rl, &thread)?;
 
 
     rl.set_target_fps(60);
@@ -74,7 +72,3 @@ enum Action {
     Move(Dir),
 }
 
-struct Assets {
-    floor: SpriteSheet,
-    player: SpriteSheet,
-}
