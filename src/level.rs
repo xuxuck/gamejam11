@@ -1,9 +1,9 @@
 use crate::assets::Assets;
 use crate::entity::{ENTITY_KEYS, Entity, EntityKind};
 use crate::grid::GridTransform;
-use crate::tile::{BarrierState, TILE_KEYS, Tile};
+use crate::tile::{TILE_COLORS, TILE_KEYS, Tile, TileState, requires_color};
 use crate::{Action, Dir};
-use anyhow::bail;
+use anyhow::{Context, bail};
 use raylib::prelude::*;
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -186,11 +186,34 @@ impl LevelModel {
         let path = format!("{}/assets/levels/{idx}.json", env!("CARGO_MANIFEST_DIR"));
         let text = std::fs::read_to_string(path)?;
         let level: LevelModel = serde_json::from_str(&text)?;
-
-        if let Some(illegal_key) = level.entity_map.values().find(|model| {
-            !(ENTITY_KEYS.contains(&model.r#type.as_str()) || TILE_KEYS.contains(&model.r#type.as_str()))
-        }) { bail!("Illegal entity key: {}", illegal_key.r#type); };
+        level.validate().with_context(|| format!("invalid level {idx}"))?;
         Ok(level)
+    }
+
+    fn validate(&self) -> anyhow::Result<()> {
+        // TODO: Add further input validation
+        for (ch, model) in &self.entity_map {
+            let ty = model.r#type.as_str();
+            // TODO: use binary search
+            if !(ENTITY_KEYS.contains(&ty) || TILE_KEYS.contains(&ty)) {
+                bail!("'{ch}': illegal entity key: {ty}");
+            }
+            if let Some(orientation) = &model.orientation {
+                if model.orientation().is_none() {
+                    bail!("'{ch}' ({ty}): invalid orientation '{orientation}'");
+                }
+            }
+            if requires_color(ty) {
+                match model.color.as_deref() {
+                    None => bail!("'{ch}' ({ty}): missing color"),
+                    Some(color) if !TILE_COLORS.contains(&color) => {
+                        bail!("'{ch}' ({ty}): invalid color '{color}'")
+                    }
+                    Some(_) => {}
+                }
+            }
+        }
+        Ok(())
     }
     pub fn width(&self) -> usize { self.w }
     pub fn height(&self) -> usize { self.h }
@@ -206,10 +229,10 @@ impl EntityModel {
             _ => None,
         })
     }
-    pub fn state(&self) -> Option<BarrierState> {
+    pub fn state(&self) -> Option<TileState> {
         self.state.as_deref().and_then(|state| match state {
-            "blocking" => Some(BarrierState::Blocking),
-            "open" => Some(BarrierState::Open),
+            "blocking" => Some(TileState::Active),
+            "open" => Some(TileState::Inactive),
             _ => None,
         })
     }
@@ -219,6 +242,52 @@ impl EntityModel {
 #[cfg(test)]
 mod test {
     use crate::level::LevelModel;
+
+    fn parse(entities: &str) -> LevelModel {
+        let json = format!(r#"{{ "w": 1, "h": 1, "entities": {{ {entities} }}, "level": [" "] }}"#);
+        serde_json::from_str(&json).expect("failed to parse test level")
+    }
+
+    #[test]
+    fn test_validate_accepts_valid_entities() {
+        let level = parse(r#"
+            "p": { "type": "player", "orientation": "up" },
+            "R": { "type": "spikes", "color": "red" },
+            "B": { "type": "barrier", "color": "blue" },
+            "w": { "type": "wall" }
+        "#);
+        assert!(level.validate().is_ok());
+    }
+
+    #[test]
+    fn test_validate_rejects_invalid_orientation() {
+        let level = parse(r#""e": { "type": "exit", "orientation": "top" }"#);
+        assert!(level.validate().is_err());
+    }
+
+    #[test]
+    fn test_validate_rejects_missing_color() {
+        assert!(parse(r#""R": { "type": "spikes" }"#).validate().is_err());
+        assert!(parse(r#""B": { "type": "barrier" }"#).validate().is_err());
+    }
+
+    #[test]
+    fn test_validate_rejects_invalid_color() {
+        assert!(parse(r#""R": { "type": "spikes", "color": "bleu" }"#).validate().is_err());
+        assert!(parse(r#""B": { "type": "barrier", "color": "Red" }"#).validate().is_err());
+    }
+
+    #[test]
+    fn test_all_levels_valid() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/levels");
+        for entry in std::fs::read_dir(dir).expect("failed to read levels dir") {
+            let path = entry.unwrap().path();
+            let Some(idx) = path.file_stem().and_then(|s| s.to_str()).and_then(|s| s.parse().ok()) else { continue };
+            if let Err(e) = LevelModel::load(idx) {
+                panic!("{}: {e:#}", path.display());
+            }
+        }
+    }
 
     #[test]
     fn test_level_load() {

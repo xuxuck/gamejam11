@@ -42,7 +42,12 @@ impl StageManager {
     }
 
     pub fn update(&mut self, dt: f32, actions: &[Action]) {
-        self.levels.iter_mut().for_each(|l| l.update(dt, actions));
+        let busy = self.levels.iter().any(|l| l.busy());
+        if busy {
+            self.levels.iter_mut().for_each(|l| l.update(dt, &[]));
+        } else {
+            self.levels.iter_mut().for_each(|l| l.update(dt, actions));
+        }
 
         let still_playing = self.levels.iter().any(|ls| matches!(ls.state.status(), LevelStatus::Playing));
         if !still_playing {
@@ -78,6 +83,8 @@ impl LevelSlot {
     pub fn update(&mut self, dt: f32, actions: &[Action]) {
         self.state.update(dt, actions);
     }
+
+    pub fn busy(&self) -> bool { self.state.busy() }
 }
 
 fn levels_per_stage(stage: usize) -> &'static [usize] {

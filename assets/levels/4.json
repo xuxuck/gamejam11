@@ -29,7 +29,7 @@
       "color": "blue"
     },
     "B": {
-      "type": "wall",
+      "type": "barrier",
       "color": "blue"
     },
     "g": {
@@ -37,7 +37,7 @@
       "color": "green"
     },
     "G": {
-      "type": "wall",
+      "type": "barrier",
       "color": "green"
     }
   },

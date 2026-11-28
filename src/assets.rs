@@ -1,6 +1,6 @@
 use crate::Dir;
 use crate::sprite_sheet::SpriteSheet;
-use crate::tile::{BarrierState, TileColor};
+use crate::tile::{TileColor, TileState};
 use raylib::{RaylibHandle, RaylibThread};
 
 pub struct Assets {
@@ -39,6 +39,9 @@ impl Assets {
     pub fn spikes(&self, color: &TileColor) -> (&SpriteSheet, u32) {
         (&self.elements, Self::base(color) + 14 * 16)
     }
+    pub fn spike_overlay(&self) -> (&SpriteSheet, u32) {
+        (&self.elements, 13 * 16 + 12)
+    }
 
     pub fn exit(&self, dir: &Dir) -> (&SpriteSheet, u32) {
         let idx = match dir {
@@ -51,10 +54,10 @@ impl Assets {
     }
     pub fn wall(&self) -> (&SpriteSheet, u32) { (&self.elements, 234) }
 
-    pub fn barrier(&self, color: &TileColor, state: &BarrierState) -> (&SpriteSheet, u32) {
+    pub fn barrier(&self, color: &TileColor, state: &TileState) -> (&SpriteSheet, u32) {
         let x = match state {
-            BarrierState::Blocking => 0,
-            BarrierState::Open => 16,
+            TileState::Active => 0,
+            TileState::Inactive => 16,
         };
         (&self.elements, Self::base(color) + 11 * 16 + x)
     }

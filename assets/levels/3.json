@@ -22,7 +22,8 @@
     },
     "R": {
       "type": "spikes",
-      "color": "red"
+      "color": "red",
+      "state": "inactive"
     }
   },
   "level": [
