@@ -80,7 +80,6 @@ impl LevelState {
                 sprite_sheet.draw(d, idx, dest, Color::WHITE)
             }
         }
-        //self.draw_grid(d, t);
 
         self.tiles.iter().enumerate().for_each(|(idx, tile)| {
             let (x, y) = self.tile_index_to_pos(idx);
@@ -99,7 +98,7 @@ impl LevelState {
             d.draw_rectangle(
                 t.origin.x as i32,
                 (t.origin.y + (height - rectangle_height) / 2.0) as i32,
-                width as i32,
+                width,
                 rectangle_height as i32, Color::BLACK.alpha(0.75),
             );
             let death_font_size = 80;
@@ -137,9 +136,6 @@ impl LevelState {
 
     // win condition
     pub fn status(&self) -> &LevelStatus { &self.status }
-    fn draw_grid(&self, d: &mut impl RaylibDraw, t: &GridTransform) {
-        draw_grid(d, t.origin, t.cell_size, self.cells_x, self.cells_y);
-    }
 
     fn try_move(&mut self, entity_index: usize, dir: Dir) -> bool {
         let pos = self.entities[entity_index].position();
@@ -216,22 +212,6 @@ impl LevelState {
             }
         });
     }
-}
-
-
-fn draw_grid(d: &mut impl RaylibDraw, pos: Vector2, cell_size: Vector2, cells_x: usize, cells_y: usize) {
-    let cell_x = cell_size.multiply(Vector2::new(1.0, 0.0));
-    let cell_y = cell_size.multiply(Vector2::new(0.0, 1.0));
-    [
-        (cells_x, cell_x, cell_y.scale(cells_y as f32)),
-        (cells_y, cell_y, cell_x.scale(cells_x as f32))
-    ].into_iter().for_each(|(cells, step, line)| {
-        for x in 0..=cells {
-            let start_pos = pos + step.scale(x as f32);
-            let end_pos = start_pos + line;
-            d.draw_line_ex(start_pos, end_pos, 1.0, Color::WHITE);
-        }
-    });
 }
 
 #[derive(Deserialize)]
