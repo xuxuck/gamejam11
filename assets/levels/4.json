@@ -21,8 +21,9 @@
       "color": "red"
     },
     "R": {
-      "type": "wall",
-      "color": "red"
+      "type": "barrier",
+      "color": "red",
+      "state": "active"
     },
     "b": {
       "type": "button",
@@ -31,7 +32,7 @@
     "B": {
       "type": "barrier",
       "color": "blue",
-      "state": "inactive"
+      "state": "active"
     },
     "g": {
       "type": "button",
