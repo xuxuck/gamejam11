@@ -22,6 +22,7 @@ impl EntityKind {
     pub fn new(key: &EntityModel) -> Option<EntityKind> {
         match key.r#type.as_str() {
             ENTITY_PLAYER => Some(Player(PlayerState::new(key.orientation()))),
+            ENTITY_BOX => Some(EntityKind::Box),
             _ => None
         }
     }
@@ -73,10 +74,14 @@ impl Entity {
         self.visual_position != target
     }
 
+    pub fn is_pushable(&self) -> bool {
+        true
+    }
+
     fn sprite<'a>(&'a self, assets: &'a Assets) -> (&'a SpriteSheet, u32) {
         match &self.kind {
             Player(state) => assets.player(state.dir()),
-            EntityKind::Box => assets.floor(0),
+            EntityKind::Box => assets.r#box(),
         }
     }
 
