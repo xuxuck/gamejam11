@@ -6,10 +6,7 @@ use crate::entity::EntityKind::Player;
 use crate::grid::GridTransform;
 use crate::sprite_sheet::SpriteSheet;
 use player::PlayerState;
-use raylib::color::Color;
-use raylib::drawing::RaylibDraw;
-use raylib::ffi::Vector2;
-use raylib::math::Rectangle;
+use raylib::prelude::*;
 
 const ENTITY_PLAYER: &str = "player";
 const ENTITY_BOX: &str = "box";
@@ -77,10 +74,12 @@ impl Entity {
 
     fn sprite<'a>(&'a self, assets: &'a Assets) -> (&'a SpriteSheet, u32) {
         match &self.kind {
-            Player(state) => assets.player(state.dir),
+            Player(state) => assets.player(state.dir()),
             EntityKind::Box => assets.floor(0),
         }
     }
+
+    pub fn position(&self) -> (usize, usize) { (self.x, self.y) }
 }
 
 #[cfg(test)]

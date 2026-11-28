@@ -1,7 +1,7 @@
 use crate::Dir;
 
 pub struct PlayerState {
-    pub dir: Dir,
+    dir: Dir,
 }
 
 impl PlayerState {
@@ -11,6 +11,7 @@ impl PlayerState {
         }
     }
 
+    pub fn dir(&self) -> &Dir { &self.dir }
 
     pub fn r#move(&mut self, dir: Dir) { self.dir = dir; }
 }

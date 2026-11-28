@@ -1,8 +1,8 @@
-use crate::Action;
 use crate::assets::Assets;
 use crate::entity::{ENTITY_KEYS, Entity, EntityKind};
 use crate::grid::GridTransform;
-use crate::tile::Tile;
+use crate::tile::{TILE_KEYS, Tile};
+use crate::{Action, Dir};
 use anyhow::bail;
 use raylib::prelude::*;
 use serde::Deserialize;
@@ -25,7 +25,7 @@ impl LevelState {
         }).collect::<Vec<Tile>>();
         let entities = model.level.concat().chars().enumerate().filter_map(|(idx, slot)| {
             let x = idx % model.w;
-            let y = idx / model.h;
+            let y = idx / model.w;
             let key = model.entity_map.get(&slot);
             key.and_then(|k| Entity::new(x, y, k))
         }).collect::<Vec<Entity>>();
@@ -55,20 +55,18 @@ impl LevelState {
     }
 
     pub fn update(&mut self, dt: f32, actions: &[Action]) {
-        self.entities.iter_mut().for_each(|e| {
+        let busy = self.entities.iter().any(|e| e.is_moving());
+        if !busy {
             for action in actions {
-                match &e.kind {
-                    EntityKind::Player(_) => match action {
-                        Action::Move(dir) => {
-                            if !e.is_moving() {
-                                e.r#move(*dir);
-                            }
-                        },
-                    }
-                    _ => {}
+                match action {
+                    Action::Move(dir) => {
+                        if let Some(p) = self.player_idx() {
+                            self.try_move(p, *dir);
+                        }
+                    },
                 }
             }
-        });
+        }
         self.entities.iter_mut().for_each(|e| e.update(dt));
     }
     fn draw_grid(&self, d: &mut impl RaylibDraw) {
@@ -78,8 +76,36 @@ impl LevelState {
     fn transform(&self) -> GridTransform {
         GridTransform { origin: self.pos, cell_size: self.cell_size }
     }
-    fn try_move() -> bool {
+    fn try_move(&mut self, entity_index: usize, dir: Dir) -> bool {
+        let pos = self.entities[entity_index].position();
+        let Some(target) = self.neighbour(pos, &dir) else { return false };
+        if self.tile_at(target).blocks_for(&self.entities[entity_index].kind) { return false; }
+
+        // TODO: move box
+
+
+        self.entities[entity_index].r#move(dir);
         true
+    }
+
+    fn neighbour(&self, pos: (usize, usize), dir: &Dir) -> Option<(usize, usize)> {
+        let neighbour = match dir {
+            Dir::Up => (pos.0, pos.1.checked_sub(1)?),
+            Dir::Down => (pos.0, pos.1 + 1),
+            Dir::Left => (pos.0.checked_sub(1)?, pos.1),
+            Dir::Right => (pos.0 + 1, pos.1),
+        };
+        if neighbour.0 <= self.cells_x && neighbour.1 <= self.cells_y {
+            Some(neighbour)
+        } else {
+            None
+        }
+    }
+
+    fn tile_at(&self, pos: (usize, usize)) -> &Tile { &self.tiles[pos.0 + self.cells_x * pos.1] }
+
+    fn player_idx(&self) -> Option<usize> {
+        self.entities.iter().position(|e| matches!(e.kind, EntityKind::Player(_)))
     }
 }
 
@@ -128,9 +154,9 @@ impl LevelModel {
         let text = std::fs::read_to_string(path)?;
         let level: LevelModel = serde_json::from_str(&text)?;
 
-        if !level.entity_map.values().any(|v| {
-            ENTITY_KEYS.contains(&v.as_str()) || ENTITY_KEYS.contains(&v.as_str())
-        }) { bail!("Illegal entity key"); };
+        if let Some(illegal_key) = level.entity_map.values().find(|v| {
+            !(ENTITY_KEYS.contains(&v.as_str()) || TILE_KEYS.contains(&v.as_str()))
+        }) { bail!("Illegal entity key: {illegal_key}"); };
         Ok(level)
     }
 }

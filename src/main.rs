@@ -67,7 +67,7 @@ impl GameState {
 }
 
 #[derive(Debug, Copy, Clone, PartialEq)]
-enum Dir { Up, Down, Left, Right }
+pub enum Dir { Up, Down, Left, Right }
 enum Action {
     Move(Dir),
 }

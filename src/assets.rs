@@ -17,7 +17,7 @@ impl Assets {
         )
     }
 
-    pub fn player(&self, dir: Dir) -> (&SpriteSheet, u32) {
+    pub fn player(&self, dir: &Dir) -> (&SpriteSheet, u32) {
         let idx = match dir {
             Dir::Up => 1,
             Dir::Down => 0,
