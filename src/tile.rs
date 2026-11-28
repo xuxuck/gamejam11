@@ -41,7 +41,7 @@ impl Tile {
             Tile::Barrier(color, state) => Some(assets.barrier(color, state)),
             Tile::Exit(dir) => Some(assets.exit(dir)),
             Tile::Button(color) => Some(assets.button(color)),
-            Tile::Spike(_) => None,
+            Tile::Spike(color) => Some(assets.spikes(color)),
         }) else { return; };
         sprite_sheet.draw(d, idx, dest, Color::WHITE)
     }

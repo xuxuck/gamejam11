@@ -33,7 +33,7 @@ impl Assets {
     pub fn floor(&self, idx: u32) -> (&SpriteSheet, u32) { (&self.floor, idx % 4) }
 
     pub fn button(&self, color: &TileColor) -> (&SpriteSheet, u32) {
-        (&self.elements, 15 * 16 + Self::base(color))
+        (&self.elements, Self::base(color) + 15 * 16)
     }
 
     pub fn spikes(&self, color: &TileColor) -> (&SpriteSheet, u32) {
