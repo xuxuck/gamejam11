@@ -1,0 +1,66 @@
+{
+  "w": 8,
+  "h": 8,
+  "entities": {
+    "p": {
+      "type": "player",
+      "orientation": "up"
+    },
+    "w": {
+      "type": "wall"
+    },
+    "e": {
+      "type": "exit",
+      "orientation": "right"
+    },
+    "E": {
+      "type": "exit",
+      "orientation": "left"
+    },
+    "k": {
+      "type": "box"
+    },
+    "r": {
+      "type": "button",
+      "color": "red"
+    },
+    "R": {
+      "type": "spikes",
+      "color": "red"
+    },
+    "b": {
+      "type": "button",
+      "color": "blue"
+    },
+    "B": {
+      "type": "wall",
+      "color": "blue"
+    },
+    "g": {
+      "type": "button",
+      "color": "green"
+    },
+    "G": {
+      "type": "spikes",
+      "color": "green"
+    },
+    "y": {
+      "type": "button",
+      "color": "yellow"
+    },
+    "Y": {
+      "type": "Wall",
+      "color": "yellow"
+    }
+  },
+  "level": [
+    "wwwwwwww",
+    "wwgw  yw",
+    "ER    kw",
+    "ww ww Gw",
+    "ww Bw  w",
+    "wwkBwYRw",
+    "wwpBw  e",
+    "wwwwwwww"
+  ]
+}
