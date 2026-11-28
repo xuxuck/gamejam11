@@ -49,7 +49,7 @@ impl Entity {
         if let Player(state) = &mut self.kind { state.r#move(dir) }
     }
 
-    pub fn draw(&self, d: &mut impl RaylibDraw, t: &GridTransform, assets: &Assets) {
+    pub fn draw(&self, d: &mut RaylibDrawHandle, t: &GridTransform, assets: &Assets) {
         let p = t.to_screen(self.visual_position);
         let target = Rectangle::new(p.x, p.y, t.cell_size.x, t.cell_size.y);
         let (sprite_sheet, idx) = self.sprite(assets);

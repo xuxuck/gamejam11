@@ -2,7 +2,7 @@ use crate::assets::Assets;
 use crate::entity::{ENTITY_KEYS, Entity, EntityKind};
 use crate::grid::GridTransform;
 use crate::tile::{TILE_COLORS, TILE_KEYS, Tile, TileColor, TileState, requires_color};
-use crate::{Action, Dir};
+use crate::{Action, Dir, draw_centered};
 use anyhow::{Context, bail};
 use raylib::prelude::*;
 use serde::Deserialize;
@@ -71,7 +71,7 @@ impl LevelState {
         result.apply_initial_toggle();
         result
     }
-    pub fn draw(&self, d: &mut impl RaylibDraw, t: &GridTransform, assets: &Assets) {
+    pub fn draw(&self, d: &mut RaylibDrawHandle, t: &GridTransform, assets: &Assets) {
         for cells_x in 0..self.cells_x {
             for cells_y in 0..self.cells_y {
                 let p = t.to_screen(Vector2::new(cells_x as f32, cells_y as f32));
@@ -80,7 +80,7 @@ impl LevelState {
                 sprite_sheet.draw(d, idx, dest, Color::WHITE)
             }
         }
-        self.draw_grid(d, t);
+        //self.draw_grid(d, t);
 
         self.tiles.iter().enumerate().for_each(|(idx, tile)| {
             let (x, y) = self.tile_index_to_pos(idx);
@@ -91,6 +91,21 @@ impl LevelState {
         self.entities.iter().for_each(|e| {
             e.draw(d, t, assets);
         });
+
+        if matches!(self.status, LevelStatus::Dead) {
+            let rectangle_height = 3.0 * t.cell_size.y;
+            let height = t.cell_size.y * self.cells_y as f32;
+            let width = (t.cell_size.x * self.cells_x as f32) as i32;
+            d.draw_rectangle(
+                t.origin.x as i32,
+                (t.origin.y + (height - rectangle_height) / 2.0) as i32,
+                width as i32,
+                rectangle_height as i32, Color::BLACK.alpha(0.75),
+            );
+            let death_font_size = 80;
+            draw_centered(d, "You Died.", width / 2, (height as i32 - death_font_size) / 2, death_font_size, Color::RED);
+            draw_centered(d, "Press R to retry", width / 2, height as i32 / 2 + death_font_size, death_font_size / 2, Color::WHITE.alpha(0.75 + 0.25 * (d.get_time() / 0.4).sin() as f32));
+        }
     }
 
     pub fn busy(&self) -> bool { self.entities.iter().any(|e| e.is_moving()) }

@@ -44,7 +44,7 @@ impl StageManager {
             LevelSlot::new(*level, LevelState::new(model, toggles), t, toggles)
         }).collect()
     }
-    pub fn draw(&self, d: &mut impl RaylibDraw, assets: &Assets) {
+    pub fn draw(&self, d: &mut RaylibDrawHandle, assets: &Assets) {
         self.levels.iter().for_each(|l| l.draw(d, assets));
     }
 
@@ -99,7 +99,7 @@ impl LevelSlot {
             parent_toggles: toggles,
         }
     }
-    pub fn draw(&self, d: &mut impl RaylibDraw, assets: &Assets) {
+    pub fn draw(&self, d: &mut RaylibDrawHandle, assets: &Assets) {
         self.state.draw(d, &self.transform, assets);
     }
 
