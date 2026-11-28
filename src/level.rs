@@ -144,6 +144,10 @@ impl LevelState {
             self.toggles.toggle(&color);
             self.toggle_color(color);
         }
+        if let Tile::Spike(_, TileState::Active) = *self.tile_at(target) && let EntityKind::Player(ref mut state) = self.entities[entity_index].kind {
+            state.kill();
+            self.status = LevelStatus::Dead;
+        }
         self.entities[entity_index].r#move(dir);
         true
     }

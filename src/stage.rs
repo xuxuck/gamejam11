@@ -63,9 +63,13 @@ impl StageManager {
         }
 
         let still_playing = self.levels.iter().any(|ls| matches!(ls.state.status(), LevelStatus::Playing));
-        if !still_playing {
+        let at_least_one_win = self.levels.iter().any(|ls| matches!(ls.state.status(), LevelStatus::Win));
+        if !still_playing && at_least_one_win {
             self.stage += 1;
-            self.levels = self.levels(self.stage);
+            let next_levels = self.levels(self.stage);
+            if !next_levels.is_empty() {
+                self.levels = next_levels;
+            } else { self.stage -= 1; }
         }
     }
 }

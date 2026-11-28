@@ -20,12 +20,14 @@ impl Assets {
         )
     }
 
-    pub fn player(&self, dir: &Dir) -> (&SpriteSheet, u32) {
-        let idx = match dir {
-            Dir::Up => 1,
-            Dir::Down => 0,
-            Dir::Left => 3,
-            Dir::Right => 2,
+    pub fn player(&self, dir: &Dir, dead: bool) -> (&SpriteSheet, u32) {
+        let idx = match (dir, dead) {
+            (Dir::Up, false) => 1,
+            (Dir::Down, false) => 0,
+            (Dir::Left, false) => 4,
+            (Dir::Right, false) => 3,
+            (Dir::Right, true) | (Dir::Down, true) => 2,
+            (Dir::Left, true) | (Dir::Up, true) => 5,
         };
         (&self.player, idx)
     }

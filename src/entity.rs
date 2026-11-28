@@ -76,15 +76,15 @@ impl Entity {
 
     pub fn is_pushable_by(&self, kind: &EntityKind) -> bool {
         match (&self.kind, kind) {
-            (EntityKind::Player(_), _) => false,
+            (Player(_), _) => false,
             (EntityKind::Box, EntityKind::Box) => false,
-            (EntityKind::Box, EntityKind::Player(_)) => true,
+            (EntityKind::Box, Player(_)) => true,
         }
     }
 
     fn sprite<'a>(&'a self, assets: &'a Assets) -> (&'a SpriteSheet, u32) {
         match &self.kind {
-            Player(state) => assets.player(state.dir()),
+            Player(state) => assets.player(state.dir(), state.is_dead()),
             EntityKind::Box => assets.r#box(),
         }
     }

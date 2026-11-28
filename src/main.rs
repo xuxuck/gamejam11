@@ -13,8 +13,10 @@ use raylib::prelude::*;
 fn main() -> anyhow::Result<()> {
     let (mut rl, thread) = init()
         .size(1920, 1080)
-        .title("working title")
+        .title("Butterfly Solution")
         .build();
+    // TODO: enable before shipping
+    // rl.toggle_borderless_windowed();
 
     let assets = Assets::load(&mut rl, &thread)?;
 
