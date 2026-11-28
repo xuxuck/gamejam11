@@ -21,7 +21,7 @@
       "color": "red"
     },
     "R": {
-      "type": "spikes",
+      "type": "wall",
       "color": "red"
     },
     "b": {
