@@ -12,9 +12,11 @@ pub struct LevelState {
     cells_x: usize,
     cells_y: usize,
     tiles: Vec<Tile>,
-    entities: Vec<Entity>
+    entities: Vec<Entity>,
+    status: LevelStatus,
 }
 
+pub enum LevelStatus { Playing, Dead, Win }
 
 impl LevelState {
     pub fn new(model: LevelModel) -> Self {
@@ -33,6 +35,7 @@ impl LevelState {
             cells_y: model.h,
             tiles,
             entities,
+            status: LevelStatus::Playing,
         }
     }
     pub fn draw(&self, d: &mut impl RaylibDraw, t: &GridTransform, assets: &Assets) {
@@ -59,7 +62,8 @@ impl LevelState {
 
     pub fn update(&mut self, dt: f32, actions: &[Action]) {
         let busy = self.entities.iter().any(|e| e.is_moving());
-        if !busy {
+        // move player
+        if !busy && matches!(self.status, LevelStatus::Playing) {
             for action in actions {
                 match action {
                     Action::Move(dir) => {
@@ -70,12 +74,19 @@ impl LevelState {
                 }
             }
         }
+        // update all entities
         self.entities.iter_mut().for_each(|e| e.update(dt));
+
+        // Check win condition
+        if let Some(p) = self.player_idx() {
+            if matches!(self.tile_at(self.entities[p].position()), Tile::Exit(_)) {
+                self.status = LevelStatus::Win;
+            }
+        }
     }
-    pub fn cleared(&mut self) -> bool {
-        // TODO
-        false
-    }
+
+    // win condition
+    pub fn status(&self) -> &LevelStatus { &self.status }
     fn draw_grid(&self, d: &mut impl RaylibDraw, t: &GridTransform) {
         draw_grid(d, t.origin, t.cell_size, self.cells_x, self.cells_y);
     }
@@ -127,6 +138,7 @@ impl From<LevelModel> for LevelState {
 
             tiles: vec![],
             entities: vec![],
+            status: LevelStatus::Playing,
         }
     }
 }

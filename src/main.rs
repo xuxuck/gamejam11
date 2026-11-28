@@ -1,4 +1,4 @@
-mod level;
+pub mod level;
 mod entity;
 mod grid;
 pub mod tile;
@@ -7,7 +7,7 @@ mod assets;
 mod stage;
 
 use crate::grid::GridTransform;
-use crate::level::{LevelModel, LevelState};
+use crate::stage::StageManager;
 use assets::Assets;
 use raylib::prelude::*;
 
@@ -19,11 +19,10 @@ fn main() -> anyhow::Result<()> {
 
     let assets = Assets::load(&mut rl, &thread)?;
 
-
     rl.set_target_fps(60);
 
     let mut state = GameState {
-        current_level: LevelState::new(LevelModel::load(1)?)
+        stage: StageManager::new()
     };
 
     let t = GridTransform { origin: Vector2::zero(), cell_size: Vector2::new(100.0, 100.0) };
@@ -56,22 +55,22 @@ fn poll(rl: &RaylibHandle) -> Vec<Action> {
 }
 
 struct GameState {
-    current_level: LevelState,
+    stage: StageManager,
 }
 
 impl GameState {
     fn draw(&self, d: &mut impl RaylibDraw, t: &GridTransform, assets: &Assets) {
-        self.current_level.draw(d, t, assets);
+        self.stage.draw(d, t, assets);
     }
 
     fn update(&mut self, dt: f32, actions: &[Action]) {
-        self.current_level.update(dt, actions);
+        self.stage.update(dt, actions);
     }
 }
 
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub enum Dir { Up, Down, Left, Right }
-enum Action {
+pub enum Action {
     Move(Dir),
 }
 
