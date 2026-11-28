@@ -7,18 +7,38 @@ use raylib::prelude::*;
 pub struct StageManager {
     stage: usize,
     levels: Vec<LevelSlot>,
+    width: usize,
+    height: usize,
 }
 
 impl StageManager {
-    pub fn new() -> Self {
+    pub fn new(width: usize, height: usize) -> Self {
         let stage = 0;
-        Self { stage, levels: Self::levels(stage) }
+        let mut result = Self { stage, levels: Vec::new(), width, height };
+        result.levels = result.levels(stage);
+        result
     }
-    fn levels(stage: usize) -> Vec<LevelSlot> {
-        levels_per_stage(stage).iter().map(|i| LevelSlot::new(*i)).collect()
+    fn levels(&self, stage: usize) -> Vec<LevelSlot> {
+        let levels = levels_per_stage(stage);
+        let count = levels.len();
+        let split = split(count);
+        let w = self.width as f32 / split.1 as f32;
+        let h = self.height as f32 / split.0 as f32;
+        let models: Vec<_> = levels.iter().map(|id| {
+            LevelModel::load(*id).unwrap()
+        }).collect();
+        let max_cells_x = models.iter().map(|m| m.width()).max().unwrap_or(0);
+        let max_cells_y = models.iter().map(|m| m.height()).max().unwrap_or(0);
+        let cell_size = f32::min(w / max_cells_x as f32, h / max_cells_y as f32);
+        levels.iter().zip(models).enumerate().map(|(idx, (level, model))| {
+            let x = idx % split.1;
+            let y = idx / split.1;
+            let t = GridTransform { origin: Vector2::new(w * x as f32, h * y as f32), cell_size: Vector2::new(cell_size, cell_size) };
+            LevelSlot::new(*level, LevelState::new(model), t)
+        }).collect()
     }
-    pub fn draw(&self, d: &mut impl RaylibDraw, t: &GridTransform, assets: &Assets) {
-        self.levels.iter().for_each(|l| l.draw(d, t, assets));
+    pub fn draw(&self, d: &mut impl RaylibDraw, assets: &Assets) {
+        self.levels.iter().for_each(|l| l.draw(d, assets));
     }
 
     pub fn update(&mut self, dt: f32, actions: &[Action]) {
@@ -27,25 +47,32 @@ impl StageManager {
         let still_playing = self.levels.iter().any(|ls| matches!(ls.state.status(), LevelStatus::Playing));
         if !still_playing {
             self.stage += 1;
-            self.levels = Self::levels(self.stage);
+            self.levels = self.levels(self.stage);
         }
     }
 }
-
+fn split(levels: usize) -> (usize, usize) {
+    let x = levels.trailing_zeros();
+    let small = 1usize << (x / 2);        // 2^floor(x/2)
+    let large = 1usize << ((x + 1) / 2);  // 2^ceil(x/2)
+    (small, large)
+}
 struct LevelSlot {
     id: usize,
     state: LevelState,
+    transform: GridTransform,
 }
 
 impl LevelSlot {
-    pub fn new(id: usize) -> Self {
+    pub fn new(id: usize, state: LevelState, transform: GridTransform) -> Self {
         Self {
             id,
-            state: LevelState::new(LevelModel::load(id).unwrap()), // TODO
+            state, // TODO
+            transform,
         }
     }
-    pub fn draw(&self, d: &mut impl RaylibDraw, t: &GridTransform, assets: &Assets) {
-        self.state.draw(d, t, assets);
+    pub fn draw(&self, d: &mut impl RaylibDraw, assets: &Assets) {
+        self.state.draw(d, &self.transform, assets);
     }
 
     pub fn update(&mut self, dt: f32, actions: &[Action]) {

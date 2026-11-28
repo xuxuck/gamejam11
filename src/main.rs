@@ -6,7 +6,6 @@ pub mod sprite_sheet;
 mod assets;
 mod stage;
 
-use crate::grid::GridTransform;
 use crate::stage::StageManager;
 use assets::Assets;
 use raylib::prelude::*;
@@ -22,10 +21,8 @@ fn main() -> anyhow::Result<()> {
     rl.set_target_fps(60);
 
     let mut state = GameState {
-        stage: StageManager::new()
+        stage: StageManager::new(rl.get_screen_width() as usize, rl.get_screen_height() as usize)
     };
-
-    let t = GridTransform { origin: Vector2::zero(), cell_size: Vector2::new(100.0, 100.0) };
 
     while !rl.window_should_close() {
         let messages = poll(&rl);
@@ -33,7 +30,7 @@ fn main() -> anyhow::Result<()> {
         let mut d = rl.begin_drawing(&thread);
         d.clear_background(Color::BLACK);
 
-        state.draw(&mut d, &t, &assets);
+        state.draw(&mut d, &assets);
     }
     Ok(())
 }
@@ -59,8 +56,8 @@ struct GameState {
 }
 
 impl GameState {
-    fn draw(&self, d: &mut impl RaylibDraw, t: &GridTransform, assets: &Assets) {
-        self.stage.draw(d, t, assets);
+    fn draw(&self, d: &mut impl RaylibDraw, assets: &Assets) {
+        self.stage.draw(d, assets);
     }
 
     fn update(&mut self, dt: f32, actions: &[Action]) {

@@ -60,10 +60,11 @@ impl LevelState {
         });
     }
 
+    pub fn busy(&self) -> bool { self.entities.iter().any(|e| e.is_moving()) }
+
     pub fn update(&mut self, dt: f32, actions: &[Action]) {
-        let busy = self.entities.iter().any(|e| e.is_moving());
         // move player
-        if !busy && matches!(self.status, LevelStatus::Playing) {
+        if matches!(self.status, LevelStatus::Playing) {
             for action in actions {
                 match action {
                     Action::Move(dir) => {
@@ -110,7 +111,7 @@ impl LevelState {
             Dir::Left => (pos.0.checked_sub(1)?, pos.1),
             Dir::Right => (pos.0 + 1, pos.1),
         };
-        if neighbour.0 <= self.cells_x && neighbour.1 <= self.cells_y {
+        if neighbour.0 < self.cells_x && neighbour.1 < self.cells_y {
             Some(neighbour)
         } else {
             None
@@ -183,6 +184,8 @@ impl LevelModel {
         }) { bail!("Illegal entity key: {}", illegal_key.r#type); };
         Ok(level)
     }
+    pub fn width(&self) -> usize { self.w }
+    pub fn height(&self) -> usize { self.h }
 }
 
 impl EntityModel {
