@@ -25,7 +25,7 @@
       "color": "red"
     },
     "R": {
-      "type": "Wall",
+      "type": "wall",
       "color": "red"
     },
     "b": {
@@ -44,22 +44,30 @@
       "type": "spikes",
       "color": "green"
     },
+    "T": {
+      "type": "wall",
+      "color": "green"
+    },
     "y": {
       "type": "button",
       "color": "yellow"
     },
     "Y": {
-      "type": "Wall",
+      "type": "wall",
+      "color": "yellow"
+    },
+    "Z": {
+      "type": "spikes",
       "color": "yellow"
     }
   },
   "level": [
     "wwwwwwww",
     "wwgw  yw",
-    "ER    kw",
+    "ER Z  kw",
     "ww ww Gw",
     "ww Bw  w",
-    "wwkBwYRw",
+    "wwkBwYTw",
     "wwpBw  e",
     "wwwwwwww"
   ]
