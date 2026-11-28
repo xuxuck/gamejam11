@@ -1,6 +1,6 @@
 use crate::Dir;
 use crate::sprite_sheet::SpriteSheet;
-use crate::tile::TileColor;
+use crate::tile::{BarrierState, TileColor};
 use raylib::{RaylibHandle, RaylibThread};
 
 pub struct Assets {
@@ -33,23 +33,11 @@ impl Assets {
     pub fn floor(&self, idx: u32) -> (&SpriteSheet, u32) { (&self.floor, idx % 4) }
 
     pub fn button(&self, color: &TileColor) -> (&SpriteSheet, u32) {
-        let idx = match color {
-            TileColor::Yellow => 252,
-            TileColor::Green => 253,
-            TileColor::Red => 254,
-            TileColor::Blue => 255,
-        };
-        (&self.elements, idx)
+        (&self.elements, 15 * 16 + Self::base(color))
     }
 
     pub fn spikes(&self, color: &TileColor) -> (&SpriteSheet, u32) {
-        let idx = match color {
-            TileColor::Yellow => 236,
-            TileColor::Green => 237,
-            TileColor::Red => 238,
-            TileColor::Blue => 239,
-        };
-        (&self.elements, idx)
+        (&self.elements, Self::base(color) + 14 * 16)
     }
 
     pub fn exit(&self, dir: &Dir) -> (&SpriteSheet, u32) {
@@ -61,8 +49,25 @@ impl Assets {
         };
         (&self.elements, idx)
     }
-    pub fn wall(&self, color: &Option<TileColor>) -> (&SpriteSheet, u32) {
-        // TODO: implement other colors
-        (&self.elements, 234)
+    pub fn wall(&self) -> (&SpriteSheet, u32) { (&self.elements, 234) }
+
+    pub fn barrier(&self, color: &TileColor, state: &BarrierState) -> (&SpriteSheet, u32) {
+        let x = match state {
+            BarrierState::Blocking => 0,
+            BarrierState::Open => 16,
+        };
+        (&self.elements, Self::base(color) + 11 * 16 + x)
+    }
+    pub fn r#box(&self) -> (&SpriteSheet, u32) {
+        (&self.elements, 13 * 16 + 13)
+    }
+
+    fn base(color: &TileColor) -> u32 {
+        match color {
+            TileColor::Yellow => 12,
+            TileColor::Green => 13,
+            TileColor::Red => 14,
+            TileColor::Blue => 15,
+        }
     }
 }

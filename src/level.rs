@@ -1,7 +1,7 @@
 use crate::assets::Assets;
 use crate::entity::{ENTITY_KEYS, Entity, EntityKind};
 use crate::grid::GridTransform;
-use crate::tile::{TILE_KEYS, Tile};
+use crate::tile::{BarrierState, TILE_KEYS, Tile};
 use crate::{Action, Dir};
 use anyhow::bail;
 use raylib::prelude::*;
@@ -97,11 +97,18 @@ impl LevelState {
         let Some(target) = self.neighbour(pos, &dir) else { return false };
         if self.tile_at(target).blocks_for(&self.entities[entity_index].kind) { return false; }
 
-        // TODO: push box
-
+        if let Some(other) = self.entity_idx_at(target) {
+            if !self.entities[other].is_pushable() || !self.try_move(other, dir) {
+                return false;
+            }
+        }
 
         self.entities[entity_index].r#move(dir);
         true
+    }
+
+    fn entity_idx_at(&self, pos: (usize, usize)) -> Option<usize> {
+        self.entities.iter().enumerate().find_map(|(idx, e)| if e.position() == pos { Some(idx) } else { None })
     }
 
     fn neighbour(&self, pos: (usize, usize), dir: &Dir) -> Option<(usize, usize)> {
@@ -172,6 +179,7 @@ pub struct EntityModel {
     pub r#type: String,
     orientation: Option<String>,
     pub color: Option<String>,
+    state: Option<String>,
 }
 impl LevelModel {
     pub fn load(idx: usize) -> anyhow::Result<Self> {
@@ -195,6 +203,13 @@ impl EntityModel {
             "down" => Some(Dir::Down),
             "left" => Some(Dir::Left),
             "right" => Some(Dir::Right),
+            _ => None,
+        })
+    }
+    pub fn state(&self) -> Option<BarrierState> {
+        self.state.as_deref().and_then(|state| match state {
+            "blocking" => Some(BarrierState::Blocking),
+            "open" => Some(BarrierState::Open),
             _ => None,
         })
     }
