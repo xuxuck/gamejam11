@@ -72,6 +72,9 @@ impl StageManager {
             } else { self.stage -= 1; }
         }
     }
+    pub fn width(&self) -> usize {
+        self.width
+    }
 }
 fn split(levels: usize) -> (usize, usize) {
     let x = levels.trailing_zeros();
