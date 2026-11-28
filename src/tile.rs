@@ -5,6 +5,7 @@ use crate::level::EntityModel;
 use raylib::prelude::*;
 
 pub enum Tile { None, Wall, Exit(Dir), Button(TileColor), Spike(TileColor, TileState), Barrier(TileColor, TileState) }
+#[derive(Clone, Copy, Eq, PartialEq, Debug)]
 pub enum TileColor { Yellow, Green, Red, Blue }
 pub enum TileState { Active, Inactive }
 
@@ -67,10 +68,10 @@ impl From<&EntityModel> for Tile {
     fn from(value: &EntityModel) -> Self {
         match value.r#type.as_ref() {
             TILE_WALL => Tile::Wall,
-            TILE_BARRIER => Tile::Barrier(value.color.as_deref().unwrap_or("").into(), value.state().unwrap_or(TileState::Inactive)),
+            TILE_BARRIER => Tile::Barrier(value.color.as_deref().unwrap_or("").into(), value.state().unwrap()),
             TILE_EXIT => Tile::Exit(value.orientation().expect("exit must have an orientation")),
             TILE_BUTTON => Tile::Button(value.color.as_deref().unwrap_or("").into()),
-            TILE_SPIKE => Tile::Spike(value.color.as_deref().unwrap_or("").into(), value.state().unwrap_or(TileState::Inactive)),
+            TILE_SPIKE => Tile::Spike(value.color.as_deref().unwrap_or("").into(), value.state().unwrap()),
             _ => Tile::None,
         }
     }

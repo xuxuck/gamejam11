@@ -1,7 +1,7 @@
 use crate::assets::Assets;
 use crate::entity::{ENTITY_KEYS, Entity, EntityKind};
 use crate::grid::GridTransform;
-use crate::tile::{TILE_COLORS, TILE_KEYS, Tile, TileState, requires_color};
+use crate::tile::{TILE_COLORS, TILE_KEYS, Tile, TileColor, TileState, requires_color};
 use crate::{Action, Dir};
 use anyhow::{Context, bail};
 use raylib::prelude::*;
@@ -14,12 +14,42 @@ pub struct LevelState {
     tiles: Vec<Tile>,
     entities: Vec<Entity>,
     status: LevelStatus,
+    toggles: Toggles
 }
+
 
 pub enum LevelStatus { Playing, Dead, Win }
 
+#[derive(Default, Copy, Clone)]
+pub struct Toggles(u8);
+
+/// Prints the bits as binary, e.g. `Toggles(0b0101)`. Bit order: blue, red, green, yellow (MSB to LSB)
+impl std::fmt::Debug for Toggles {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Toggles({:#06b})", self.0)
+    }
+}
+impl Toggles {
+    pub fn toggle(&mut self, color: &TileColor) {
+        match color {
+            TileColor::Yellow => self.0 ^= 1 << 0,
+            TileColor::Green => self.0 ^= 1 << 1,
+            TileColor::Red => self.0 ^= 1 << 2,
+            TileColor::Blue => self.0 ^= 1 << 3,
+        }
+    }
+
+    pub fn is_toggled(&self, color: &TileColor) -> bool {
+        match color {
+            TileColor::Yellow => self.0 & (1 << 0) != 0,
+            TileColor::Green => self.0 & (1 << 1) != 0,
+            TileColor::Red => self.0 & (1 << 2) != 0,
+            TileColor::Blue => self.0 & (1 << 3) != 0,
+        }
+    }
+}
 impl LevelState {
-    pub fn new(model: LevelModel) -> Self {
+    pub fn new(model: LevelModel, toggles: Toggles) -> Self {
         let tiles = model.level.concat().chars().map(|slot| {
             model.entity_map.get(&slot).map_or(Tile::None, |e| Tile::from(e))
         }).collect::<Vec<Tile>>();
@@ -30,13 +60,16 @@ impl LevelState {
             key.and_then(|k| Entity::new(x, y, k))
         }).collect::<Vec<Entity>>();
 
-        Self {
+        let mut result = Self {
             cells_x: model.w,
             cells_y: model.h,
             tiles,
             entities,
             status: LevelStatus::Playing,
-        }
+            toggles
+        };
+        result.apply_initial_toggle();
+        result
     }
     pub fn draw(&self, d: &mut impl RaylibDraw, t: &GridTransform, assets: &Assets) {
         for cells_x in 0..self.cells_x {
@@ -72,6 +105,7 @@ impl LevelState {
                             self.try_move(p, *dir);
                         }
                     },
+                    _ => {}
                 }
             }
         }
@@ -98,11 +132,18 @@ impl LevelState {
         if self.tile_at(target).blocks_for(&self.entities[entity_index].kind) { return false; }
 
         if let Some(other) = self.entity_idx_at(target) {
-            if !self.entities[other].is_pushable() || !self.try_move(other, dir) {
+            if !self.entities[other].is_pushable_by(&self.entities[entity_index].kind) || !self.try_move(other, dir) {
                 return false;
             }
         }
-
+        if let Tile::Button(color) = *self.tile_at(target) {
+            self.toggles.toggle(&color);
+            self.toggle_color(color);
+        }
+        if let Tile::Button(color) = *self.tile_at(pos) {
+            self.toggles.toggle(&color);
+            self.toggle_color(color);
+        }
         self.entities[entity_index].r#move(dir);
         true
     }
@@ -135,21 +176,29 @@ impl LevelState {
         let y = idx / self.cells_x;
         (x, y)
     }
-}
 
+    fn toggle_color(&mut self, color: TileColor) {
+        self.tiles.iter_mut().for_each(|t| {
+            match t {
+                Tile::Spike(c, state) | Tile::Barrier(c, state) if *c == color => *state = match state {
+                    TileState::Active => TileState::Inactive,
+                    TileState::Inactive => TileState::Active,
+                },
+                _ => {}
+            }
+        })
+    }
+    pub fn toggles(&self) -> &Toggles { &self.toggles }
 
-impl From<LevelModel> for LevelState {
-    fn from(level: LevelModel) -> Self {
-        Self {
-            cells_x: level.w,
-            cells_y: level.h,
-
-            tiles: vec![],
-            entities: vec![],
-            status: LevelStatus::Playing,
-        }
+    fn apply_initial_toggle(&mut self) {
+        [TileColor::Blue, TileColor::Green, TileColor::Red, TileColor::Yellow].into_iter().for_each(|color| {
+            if self.toggles.is_toggled(&color) {
+                self.toggle_color(color);
+            }
+        });
     }
 }
+
 
 fn draw_grid(d: &mut impl RaylibDraw, pos: Vector2, cell_size: Vector2, cells_x: usize, cells_y: usize) {
     let cell_x = cell_size.multiply(Vector2::new(1.0, 0.0));
@@ -231,8 +280,8 @@ impl EntityModel {
     }
     pub fn state(&self) -> Option<TileState> {
         self.state.as_deref().and_then(|state| match state {
-            "blocking" => Some(TileState::Active),
-            "open" => Some(TileState::Inactive),
+            "active" => Some(TileState::Active),
+            "inactive" => Some(TileState::Inactive),
             _ => None,
         })
     }
@@ -241,7 +290,17 @@ impl EntityModel {
 
 #[cfg(test)]
 mod test {
-    use crate::level::LevelModel;
+    use crate::level::{LevelModel, Toggles};
+    use crate::tile::TileColor;
+
+    #[test]
+    fn test_toggles_debug_is_binary() {
+        let mut t = Toggles::default();
+        assert_eq!(format!("{t:?}"), "Toggles(0b0000)");
+        t.toggle(&TileColor::Yellow);
+        t.toggle(&TileColor::Red);
+        assert_eq!(format!("{t:?}"), "Toggles(0b0101)");
+    }
 
     fn parse(entities: &str) -> LevelModel {
         let json = format!(r#"{{ "w": 1, "h": 1, "entities": {{ {entities} }}, "level": [" "] }}"#);

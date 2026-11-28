@@ -42,6 +42,7 @@ fn poll(rl: &RaylibHandle) -> Vec<Action> {
         (KeyboardKey::KEY_D, Action::Move(Dir::Right)),
         (KeyboardKey::KEY_W, Action::Move(Dir::Up)),
         (KeyboardKey::KEY_S, Action::Move(Dir::Down)),
+        (KeyboardKey::KEY_R, Action::Reset),
     ];
     for (key, msg) in binds {
         if rl.is_key_pressed(key) {
@@ -69,6 +70,7 @@ impl GameState {
 pub enum Dir { Up, Down, Left, Right }
 pub enum Action {
     Move(Dir),
+    Reset
 }
 
 

@@ -25,16 +25,19 @@
       "color": "red"
     },
     "R": {
-      "type": "wall",
-      "color": "red"
+      "type": "barrier",
+      "color": "red",
+      "state": "inactive"
     },
     "b": {
-      "type": "button",
-      "color": "blue"
+      "type": "barrier",
+      "color": "blue",
+      "state": "inactive"
     },
     "B": {
-      "type": "wall",
-      "color": "blue"
+      "type": "barrier",
+      "color": "blue",
+      "state": "inactive"
     },
     "g": {
       "type": "button",
@@ -42,23 +45,27 @@
     },
     "G": {
       "type": "spikes",
-      "color": "green"
+      "color": "green",
+      "state": "inactive"
     },
     "T": {
-      "type": "wall",
-      "color": "green"
+      "type": "barrier",
+      "color": "green",
+      "state": "inactive"
     },
     "y": {
       "type": "button",
       "color": "yellow"
     },
     "Y": {
-      "type": "wall",
-      "color": "yellow"
+      "type": "barrier",
+      "color": "yellow",
+      "state": "inactive"
     },
     "Z": {
       "type": "spikes",
-      "color": "yellow"
+      "color": "yellow",
+      "state": "inactive"
     }
   },
   "level": [

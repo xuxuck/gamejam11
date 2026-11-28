@@ -30,7 +30,8 @@
     },
     "B": {
       "type": "barrier",
-      "color": "blue"
+      "color": "blue",
+      "state": "inactive"
     },
     "g": {
       "type": "button",
@@ -38,7 +39,8 @@
     },
     "G": {
       "type": "barrier",
-      "color": "green"
+      "color": "green",
+      "state": "active"
     }
   },
   "level": [

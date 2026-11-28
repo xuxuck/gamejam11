@@ -56,7 +56,7 @@ impl Entity {
         sprite_sheet.draw(d, idx, target, Color::WHITE);
     }
     pub fn update(&mut self, dt: f32) {
-        const SPEED: f32 = 4.0; // cells per second
+        const SPEED: f32 = 6.0; // cells per second
 
         let target = Vector2::new(self.x as f32, self.y as f32);
         let offset = target - self.visual_position;
@@ -74,8 +74,12 @@ impl Entity {
         self.visual_position != target
     }
 
-    pub fn is_pushable(&self) -> bool {
-        true
+    pub fn is_pushable_by(&self, kind: &EntityKind) -> bool {
+        match (&self.kind, kind) {
+            (EntityKind::Player(_), _) => false,
+            (EntityKind::Box, EntityKind::Box) => false,
+            (EntityKind::Box, EntityKind::Player(_)) => true,
+        }
     }
 
     fn sprite<'a>(&'a self, assets: &'a Assets) -> (&'a SpriteSheet, u32) {
