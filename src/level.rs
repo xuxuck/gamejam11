@@ -9,17 +9,15 @@ use serde::Deserialize;
 use std::collections::HashMap;
 
 pub struct LevelState {
-    pos: Vector2,
     cells_x: usize,
     cells_y: usize,
-    cell_size: Vector2,
     tiles: Vec<Tile>,
     entities: Vec<Entity>
 }
 
 
 impl LevelState {
-    pub fn new(pos: Vector2, cell_size: Vector2, model: LevelModel) -> Self {
+    pub fn new(model: LevelModel) -> Self {
         let tiles = model.level.concat().chars().map(|slot| {
             model.entity_map.get(&slot).map_or(Tile::None, |e| Tile::from(e))
         }).collect::<Vec<Tile>>();
@@ -31,33 +29,32 @@ impl LevelState {
         }).collect::<Vec<Entity>>();
 
         Self {
-            pos,
             cells_x: model.w,
             cells_y: model.h,
             tiles,
             entities,
-            cell_size,
         }
     }
-    pub fn draw(&self, d: &mut impl RaylibDraw, assets: &Assets) {
+    pub fn draw(&self, d: &mut impl RaylibDraw, t: &GridTransform, assets: &Assets) {
         for cells_x in 0..self.cells_x {
             for cells_y in 0..self.cells_y {
-                let p = self.transform().to_screen(Vector2::new(cells_x as f32, cells_y as f32));
-                let dest = Rectangle::new(p.x, p.y, self.cell_size.x, self.cell_size.y);
+                let p = t.to_screen(Vector2::new(cells_x as f32, cells_y as f32));
+                let dest = Rectangle::new(p.x, p.y, t.cell_size.x, t.cell_size.y);
                 let (sprite_sheet, idx) = assets.floor((cells_x + cells_y) as u32);
                 sprite_sheet.draw(d, idx, dest, Color::WHITE)
             }
         }
-        self.draw_grid(d);
-        self.entities.iter().for_each(|e| {
-            e.draw(d, &self.transform(), assets);
-        });
-        self.tiles.iter().enumerate().for_each(|(idx, t)| {
+        self.draw_grid(d, t);
+
+        self.tiles.iter().enumerate().for_each(|(idx, tile)| {
             let (x, y) = self.tile_index_to_pos(idx);
-            let p = self.transform().to_screen(Vector2::new(x as f32, y as f32));
-            let target = Rectangle::new(p.x, p.y, self.cell_size.x, self.cell_size.y);
-            t.draw(d, target, assets)
-        })
+            let p = t.to_screen(Vector2::new(x as f32, y as f32));
+            let target = Rectangle::new(p.x, p.y, t.cell_size.x, t.cell_size.y);
+            tile.draw(d, target, assets)
+        });
+        self.entities.iter().for_each(|e| {
+            e.draw(d, t, assets);
+        });
     }
 
     pub fn update(&mut self, dt: f32, actions: &[Action]) {
@@ -75,19 +72,20 @@ impl LevelState {
         }
         self.entities.iter_mut().for_each(|e| e.update(dt));
     }
-    fn draw_grid(&self, d: &mut impl RaylibDraw) {
-        draw_grid(d, self.pos, self.cell_size, self.cells_x, self.cells_y);
+    pub fn cleared(&mut self) -> bool {
+        // TODO
+        false
+    }
+    fn draw_grid(&self, d: &mut impl RaylibDraw, t: &GridTransform) {
+        draw_grid(d, t.origin, t.cell_size, self.cells_x, self.cells_y);
     }
 
-    fn transform(&self) -> GridTransform {
-        GridTransform { origin: self.pos, cell_size: self.cell_size }
-    }
     fn try_move(&mut self, entity_index: usize, dir: Dir) -> bool {
         let pos = self.entities[entity_index].position();
         let Some(target) = self.neighbour(pos, &dir) else { return false };
         if self.tile_at(target).blocks_for(&self.entities[entity_index].kind) { return false; }
 
-        // TODO: move box
+        // TODO: push box
 
 
         self.entities[entity_index].r#move(dir);
@@ -124,10 +122,8 @@ impl LevelState {
 impl From<LevelModel> for LevelState {
     fn from(level: LevelModel) -> Self {
         Self {
-            pos: Vector2::default(),
             cells_x: level.w,
             cells_y: level.h,
-            cell_size: Vector2::default(),
 
             tiles: vec![],
             entities: vec![],

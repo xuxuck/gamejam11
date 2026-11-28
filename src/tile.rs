@@ -1,9 +1,10 @@
+use crate::Dir;
 use crate::assets::Assets;
 use crate::entity::EntityKind;
 use crate::level::EntityModel;
 use raylib::prelude::*;
 
-pub enum Tile { None, Wall, Exit, Button(TileColor), Spike(TileColor) }
+pub enum Tile { None, Wall(Option<TileColor>), Exit(Dir), Button(TileColor), Spike(TileColor) }
 pub enum TileColor { Yellow, Green, Red, Blue }
 
 const TILE_WALL: &str = "wall";
@@ -21,9 +22,9 @@ impl Tile {
     pub fn blocks_for(&self, entity: &EntityKind) -> bool {
         match (self, entity) {
             (Tile::None, _) => false,
-            (Tile::Wall, _) => true,
-            (Tile::Exit, EntityKind::Player(_)) => false,
-            (Tile::Exit, EntityKind::Box) => true,
+            (Tile::Wall(_), _) => true,
+            (Tile::Exit(_), EntityKind::Player(_)) => false,
+            (Tile::Exit(_), EntityKind::Box) => true,
             (Tile::Button(_), _) => false,
             (Tile::Spike(_), _) => false,
         }
@@ -32,8 +33,8 @@ impl Tile {
     pub fn draw(&self, d: &mut impl RaylibDraw, dest: Rectangle, assets: &Assets) {
         let Some((sprite_sheet, idx)) = (match self {
             Tile::None => None,
-            Tile::Wall => None,
-            Tile::Exit => None,
+            Tile::Wall(color) => Some(assets.wall(color)),
+            Tile::Exit(dir) => Some(assets.exit(dir)),
             Tile::Button(color) => Some(assets.button(color)),
             Tile::Spike(_) => None,
         }) else { return; };
@@ -44,8 +45,8 @@ impl Tile {
 impl From<&EntityModel> for Tile {
     fn from(value: &EntityModel) -> Self {
         match value.r#type.as_ref() {
-            TILE_WALL => Tile::Wall,
-            TILE_EXIT => Tile::Exit,
+            TILE_WALL => Tile::Wall(value.color.as_deref().map(TileColor::from)),
+            TILE_EXIT => Tile::Exit(value.orientation().expect("exit must have an orientation")),
             TILE_BUTTON => Tile::Button(value.color.as_deref().unwrap_or("").into()),
             TILE_SPIKE => Tile::Spike(value.color.as_deref().unwrap_or("").into()),
             _ => Tile::None,

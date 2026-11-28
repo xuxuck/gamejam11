@@ -4,7 +4,9 @@ mod grid;
 pub mod tile;
 pub mod sprite_sheet;
 mod assets;
+mod stage;
 
+use crate::grid::GridTransform;
 use crate::level::{LevelModel, LevelState};
 use assets::Assets;
 use raylib::prelude::*;
@@ -21,17 +23,18 @@ fn main() -> anyhow::Result<()> {
     rl.set_target_fps(60);
 
     let mut state = GameState {
-        current_level: LevelState::new(Vector2::new(100.0, 200.0), Vector2::new(100.0, 100.0), LevelModel::load(1)?)
+        current_level: LevelState::new(LevelModel::load(1)?)
     };
+
+    let t = GridTransform { origin: Vector2::zero(), cell_size: Vector2::new(100.0, 100.0) };
 
     while !rl.window_should_close() {
         let messages = poll(&rl);
         state.update(rl.get_frame_time(), &messages);
         let mut d = rl.begin_drawing(&thread);
         d.clear_background(Color::BLACK);
-        d.draw_text("Hello, world", 100, 100, 40, Color::WHITE);
 
-        state.draw(&mut d, &assets);
+        state.draw(&mut d, &t, &assets);
     }
     Ok(())
 }
@@ -57,8 +60,8 @@ struct GameState {
 }
 
 impl GameState {
-    fn draw(&self, d: &mut impl RaylibDraw, assets: &Assets) {
-        self.current_level.draw(d, assets);
+    fn draw(&self, d: &mut impl RaylibDraw, t: &GridTransform, assets: &Assets) {
+        self.current_level.draw(d, t, assets);
     }
 
     fn update(&mut self, dt: f32, actions: &[Action]) {

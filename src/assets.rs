@@ -51,4 +51,18 @@ impl Assets {
         };
         (&self.elements, idx)
     }
+
+    pub fn exit(&self, dir: &Dir) -> (&SpriteSheet, u32) {
+        let idx = match dir {
+            Dir::Up => 233,
+            Dir::Down => 232,
+            Dir::Left => 248,
+            Dir::Right => 249,
+        };
+        (&self.elements, idx)
+    }
+    pub fn wall(&self, color: &Option<TileColor>) -> (&SpriteSheet, u32) {
+        // TODO: implement other colors
+        (&self.elements, 234)
+    }
 }
