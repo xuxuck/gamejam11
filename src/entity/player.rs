@@ -1,17 +1,17 @@
 use crate::Dir;
 
 pub struct PlayerState {
-    dir: Dir,
+    orientation: Dir,
 }
 
 impl PlayerState {
-    pub fn new() -> Self {
+    pub fn new(orientation: Option<Dir>) -> Self {
         Self {
-            dir: Dir::Down,
+            orientation: orientation.unwrap_or(Dir::Down),
         }
     }
 
-    pub fn dir(&self) -> &Dir { &self.dir }
+    pub fn dir(&self) -> &Dir { &self.orientation }
 
-    pub fn r#move(&mut self, dir: Dir) { self.dir = dir; }
+    pub fn r#move(&mut self, dir: Dir) { self.orientation = dir; }
 }

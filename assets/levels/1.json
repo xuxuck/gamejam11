@@ -1,19 +1,24 @@
 {
   "w": 8,
-  "h": 8,
+  "h": 5,
   "entities": {
-    "p": "player",
-    "w": "wall",
-    "e": "exit"
+    "p": {
+      "type": "player",
+      "orientation": "right"
+    },
+    "w": {
+      "type": "wall"
+    },
+    "e": {
+      "type": "exit",
+      "orientation": "right"
+    }
   },
   "level": [
     "wwwwwwww",
     "w      w",
+    "wp     e",
     "w      w",
-    "w     pw",
-    "w      w",
-    "w      w",
-    "e      w",
     "wwwwwwww"
   ]
 }

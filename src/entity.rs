@@ -4,6 +4,7 @@ use crate::Dir;
 use crate::assets::Assets;
 use crate::entity::EntityKind::Player;
 use crate::grid::GridTransform;
+use crate::level::EntityModel;
 use crate::sprite_sheet::SpriteSheet;
 use player::PlayerState;
 use raylib::prelude::*;
@@ -18,9 +19,9 @@ pub enum EntityKind {
     Box,
 }
 impl EntityKind {
-    pub fn new(key: impl AsRef<str>) -> Option<EntityKind> {
-        match key.as_ref() {
-            ENTITY_PLAYER => Some(EntityKind::Player(PlayerState::new())),
+    pub fn new(key: &EntityModel) -> Option<EntityKind> {
+        match key.r#type.as_str() {
+            ENTITY_PLAYER => Some(Player(PlayerState::new(key.orientation()))),
             _ => None
         }
     }
@@ -33,8 +34,8 @@ pub struct Entity {
     visual_position: Vector2,
 }
 impl Entity {
-    pub fn new(x: usize, y: usize, key: impl AsRef<str>) -> Option<Self> {
-        EntityKind::new(key).map(|kind| Self { kind, x, y, visual_position: Vector2::new(x as f32, y as f32) })
+    pub fn new(x: usize, y: usize, model: &EntityModel) -> Option<Self> {
+        EntityKind::new(model).map(|kind| Self { kind, x, y, visual_position: Vector2::new(x as f32, y as f32) })
     }
     /// Updates the position and potentially the direction
     pub fn r#move(&mut self, dir: Dir) {

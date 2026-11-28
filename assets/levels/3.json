@@ -1,0 +1,33 @@
+{
+  "w": 12,
+  "h": 5,
+  "entities": {
+    "p": {
+      "type": "player",
+      "orientation": "up"
+    },
+    "w": {
+      "type": "wall"
+    },
+    "e": {
+      "type": "exit",
+      "orientation": "right"
+    },
+    "b": "box",
+    "r": {
+      "type": "button",
+      "color": "red"
+    },
+    "R": {
+      "type": "spikes",
+      "color": "red"
+    }
+  },
+  "level": [
+    "wwwwwwwwwwww",
+    "wr   ww   ww",
+    "wb b   rr Re",
+    "wpw  ww   ww",
+    "wwwwwwwwwwww"
+  ]
+}

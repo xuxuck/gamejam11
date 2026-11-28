@@ -21,7 +21,7 @@ pub struct LevelState {
 impl LevelState {
     pub fn new(pos: Vector2, cell_size: Vector2, model: LevelModel) -> Self {
         let tiles = model.level.concat().chars().map(|slot| {
-            model.entity_map.get(&slot).map_or(Tile::None, |e|Tile::from(e.as_str()))
+            model.entity_map.get(&slot).map_or(Tile::None, |e| Tile::from(e))
         }).collect::<Vec<Tile>>();
         let entities = model.level.concat().chars().enumerate().filter_map(|(idx, slot)| {
             let x = idx % model.w;
@@ -52,6 +52,12 @@ impl LevelState {
         self.entities.iter().for_each(|e| {
             e.draw(d, &self.transform(), assets);
         });
+        self.tiles.iter().enumerate().for_each(|(idx, t)| {
+            let (x, y) = self.tile_index_to_pos(idx);
+            let p = self.transform().to_screen(Vector2::new(x as f32, y as f32));
+            let target = Rectangle::new(p.x, p.y, self.cell_size.x, self.cell_size.y);
+            t.draw(d, target, assets)
+        })
     }
 
     pub fn update(&mut self, dt: f32, actions: &[Action]) {
@@ -107,6 +113,11 @@ impl LevelState {
     fn player_idx(&self) -> Option<usize> {
         self.entities.iter().position(|e| matches!(e.kind, EntityKind::Player(_)))
     }
+    fn tile_index_to_pos(&self, idx: usize) -> (usize, usize) {
+        let x = idx % self.cells_x;
+        let y = idx / self.cells_x;
+        (x, y)
+    }
 }
 
 
@@ -144,22 +155,40 @@ pub struct LevelModel {
     w: usize,
     h: usize,
     #[serde(rename = "entities")]
-    entity_map: HashMap<char, String>,
+    entity_map: HashMap<char, EntityModel>,
     level: Vec<String>
 }
-
+#[derive(Deserialize)]
+pub struct EntityModel {
+    pub r#type: String,
+    orientation: Option<String>,
+    pub color: Option<String>,
+}
 impl LevelModel {
     pub fn load(idx: usize) -> anyhow::Result<Self> {
         let path = format!("{}/assets/levels/{idx}.json", env!("CARGO_MANIFEST_DIR"));
         let text = std::fs::read_to_string(path)?;
         let level: LevelModel = serde_json::from_str(&text)?;
 
-        if let Some(illegal_key) = level.entity_map.values().find(|v| {
-            !(ENTITY_KEYS.contains(&v.as_str()) || TILE_KEYS.contains(&v.as_str()))
-        }) { bail!("Illegal entity key: {illegal_key}"); };
+        if let Some(illegal_key) = level.entity_map.values().find(|model| {
+            !(ENTITY_KEYS.contains(&model.r#type.as_str()) || TILE_KEYS.contains(&model.r#type.as_str()))
+        }) { bail!("Illegal entity key: {}", illegal_key.r#type); };
         Ok(level)
     }
 }
+
+impl EntityModel {
+    pub(crate) fn orientation(&self) -> Option<Dir> {
+        self.orientation.as_deref().and_then(|o| match o {
+            "up" => Some(Dir::Up),
+            "down" => Some(Dir::Down),
+            "left" => Some(Dir::Left),
+            "right" => Some(Dir::Right),
+            _ => None,
+        })
+    }
+}
+
 
 #[cfg(test)]
 mod test {
@@ -171,7 +200,6 @@ mod test {
         let text = std::fs::read_to_string(path).expect("failed to read level file");
         let level: LevelModel = serde_json::from_str(&text).expect("failed to parse level");
 
-        assert_eq!(level.entity_map[&'p'], "player");
         assert_eq!(level.level.len(), level.h, "row count != h");
         for (i, row) in level.level.iter().enumerate() {
             assert_eq!(row.chars().count(), level.w, "row {i} width != w");

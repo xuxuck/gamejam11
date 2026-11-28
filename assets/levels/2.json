@@ -1,0 +1,29 @@
+{
+  "w": 8,
+  "h": 9,
+  "entities": {
+    "p": {
+      "type": "player",
+      "orientation": "down"
+    },
+    "w": {
+      "type": "wall"
+    },
+    "e": {
+      "type": "exit",
+      "orientation": "up"
+    },
+    "b": "box"
+  },
+  "level": [
+    "wwwwweww",
+    "wpwww ww",
+    "w ww   w",
+    "w wwbbbw",
+    "wbww   w",
+    "w ww   w",
+    "w  ww ww",
+    "w  b   w",
+    "wwwwwwww"
+  ]
+}

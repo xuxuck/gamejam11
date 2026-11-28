@@ -1,0 +1,52 @@
+{
+  "w": 10,
+  "h": 8,
+  "entities": {
+    "p": {
+      "type": "player",
+      "orientation": "up"
+    },
+    "w": {
+      "type": "wall"
+    },
+    "e": {
+      "type": "exit",
+      "orientation": "up"
+    },
+    "k": "box",
+    "r": {
+      "type": "button",
+      "color": "red"
+    },
+    "R": {
+      "type": "spikes",
+      "color": "red"
+    },
+    "b": {
+      "type": "button",
+      "color": "blue"
+    },
+    "B": {
+      "type": "wall",
+      "color": "blue"
+    },
+    "g": {
+      "type": "button",
+      "color": "green"
+    },
+    "G": {
+      "type": "wall",
+      "color": "green"
+    }
+  },
+  "level": [
+    "wwwwwwewww",
+    "wgww     w",
+    "wkwwBwwwRw",
+    "w        w",
+    "wGww k r w",
+    "w k      w",
+    "wwww   p w",
+    "wwwwwwwwww"
+  ]
+}
