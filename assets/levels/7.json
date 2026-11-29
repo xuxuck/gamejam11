@@ -27,12 +27,12 @@
     "R": {
       "type": "barrier",
       "color": "red",
-      "state": "inactive"
+      "state": "active"
     },
     "S": {
       "type": "spikes",
       "color": "red",
-      "state": "active"
+      "state": "inactive"
     },
     "b": {
       "type": "button",
@@ -41,7 +41,7 @@
     "B": {
       "type": "barrier",
       "color": "blue",
-      "state": "inactive"
+      "state": "active"
     },
     "L": {
       "type": "spikes",
@@ -60,7 +60,7 @@
     "T": {
       "type": "barrier",
       "color": "green",
-      "state": "inactive"
+      "state": "active"
     },
     "y": {
       "type": "button",
@@ -69,7 +69,7 @@
     "Y": {
       "type": "barrier",
       "color": "yellow",
-      "state": "inactive"
+      "state": "active"
     },
     "Z": {
       "type": "spikes",
@@ -85,7 +85,7 @@
     "wZk gw ww",
     "w Twww ww",
     "w  wEw ww",
-    "w  B Rpww",
+    "w  S Rpww",
     "wwwwwwwww"
   ]
 }

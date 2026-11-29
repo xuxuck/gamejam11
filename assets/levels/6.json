@@ -20,15 +20,15 @@
       "type": "button",
       "color": "red"
     },
-    "R": {
+    "P": {
       "type": "spikes",
       "color": "red",
-      "state": "active"
+      "state": "inactive"
     }
   },
   "level": [
     "wwwwwwww",
-    "we k   w",
+    "wr k   w",
     "wP P   e",
     "wP P   w",
     "wP Pwwww",

@@ -45,7 +45,7 @@
     "G": {
       "type": "spikes",
       "color": "green",
-      "state": "inactive"
+      "state": "active"
     },
     "T": {
       "type": "barrier",
@@ -59,7 +59,7 @@
     "Y": {
       "type": "barrier",
       "color": "yellow",
-      "state": "inactive"
+      "state": "active"
     },
     "Z": {
       "type": "spikes",

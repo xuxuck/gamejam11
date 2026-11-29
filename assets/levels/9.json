@@ -36,7 +36,7 @@
     "S": {
       "type": "spikes",
       "color": "red",
-      "state": "active"
+      "state": "inactive"
     },
     "b": {
       "type": "button",

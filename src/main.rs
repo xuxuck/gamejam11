@@ -14,7 +14,7 @@ const PAUSE: &str = "Pause";
 const FONT_SIZE: i32 = 40;
 fn main() -> anyhow::Result<()> {
     let (mut rl, thread) = init()
-        .size(1920, 1080)
+        .size(1080, 740)
         .title(TITLE)
         .build();
     rl.set_exit_key(None);
