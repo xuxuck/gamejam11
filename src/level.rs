@@ -14,7 +14,8 @@ pub struct LevelState {
     tiles: Vec<Tile>,
     entities: Vec<Entity>,
     status: LevelStatus,
-    toggles: Toggles
+    toggles: Toggles,
+    death_inherited: bool,
 }
 
 
@@ -69,7 +70,8 @@ impl LevelState {
             tiles,
             entities,
             status: LevelStatus::Playing,
-            toggles
+            toggles,
+            death_inherited: false,
         };
         result.apply_initial_toggle();
         result
@@ -102,7 +104,7 @@ impl LevelState {
     /// Banner with "You Died." and a retry hint, scaled to fit the level and centered on it
     fn draw_death_overlay(&self, d: &mut RaylibDrawHandle, t: &GridTransform) {
         const TITLE: &str = "You Died.";
-        const HINT: &str = "Press R to retry";
+        let hint = if self.death_inherited { "Lost in an earlier stage" } else { "Press R to retry" };
         const MAX_TITLE_SIZE: i32 = 80;
         const MIN_TITLE_SIZE: i32 = 20; // hint is half of this, raylib's default font gets unreadable below 10
 
@@ -110,7 +112,7 @@ impl LevelState {
         let height = t.cell_size.y * self.cells_y as f32;
 
         // Scale both lines by the same factor so the wider one takes up at most 80% of the level width
-        let widest = d.measure_text(TITLE, MAX_TITLE_SIZE).max(d.measure_text(HINT, MAX_TITLE_SIZE / 2)) as f32;
+        let widest = d.measure_text(TITLE, MAX_TITLE_SIZE).max(d.measure_text(hint, MAX_TITLE_SIZE / 2)) as f32;
         let scale = (0.8 * width / widest).min(1.0);
         let title_size = ((MAX_TITLE_SIZE as f32 * scale) as i32).max(MIN_TITLE_SIZE);
         let hint_size = title_size / 2;
@@ -134,7 +136,7 @@ impl LevelState {
         let hint_y = title_y + title_size + gap;
         let pulse = 0.75 + 0.25 * (d.get_time() / 0.4).sin() as f32;
         draw_centered(d, TITLE, center_x, title_y, title_size, Color::RED);
-        draw_centered(d, HINT, center_x, hint_y, hint_size, Color::WHITE.alpha(pulse));
+        draw_centered(d, hint, center_x, hint_y, hint_size, Color::WHITE.alpha(pulse));
     }
 
     pub fn busy(&self) -> bool { self.entities.iter().any(|e| e.is_moving()) }
@@ -166,6 +168,15 @@ impl LevelState {
 
     // win condition
     pub fn status(&self) -> &LevelStatus { &self.status }
+
+    /// Starts this level as lost because its parent level was lost
+    pub fn inherit_death(&mut self) {
+        self.status = LevelStatus::Dead;
+        self.death_inherited = true;
+        if let Some(p) = self.player_idx() && let EntityKind::Player(ref mut state) = self.entities[p].kind {
+            state.kill();
+        }
+    }
 
     fn try_move(&mut self, entity_index: usize, dir: Dir) -> bool {
         let pos = self.entities[entity_index].position();
