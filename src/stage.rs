@@ -19,21 +19,21 @@ impl StageManager {
         result
     }
 
-    /// Toggles for restarting the current stage: every slot keeps what it inherited
-    fn reset_toggles(&self) -> Vec<Toggles> {
-        self.levels.iter().map(|l| l.parent_toggles).collect()
+    /// Deaths for restarting the current stage: inherited deaths stay, everything else is reset
+    fn reset_deaths(&self) -> Vec<bool> {
+        self.levels.iter().map(|l| l.death_inherited).collect()
     }
 
-    /// Toggles for `next_stage`: every slot inherits the final toggles of its parent slot
-    fn inherited_toggles(&self, next_stage: usize) -> Vec<Toggles> {
-        let carries: Vec<Toggles> = self.levels.iter().map(|l| *l.state.toggles()).collect();
+    /// Deaths for `next_stage`: a slot starts dead if its parent slot is dead (lost or inherited)
+    fn inherited_deaths(&self, next_stage: usize) -> Vec<bool> {
         levels_per_stage(next_stage).iter()
-            .map(|def| carries.get(def.parent).copied().unwrap_or_default())
+            .map(|def| self.levels.get(def.parent)
+                .is_some_and(|parent| matches!(parent.state.status(), LevelStatus::Dead)))
             .collect()
     }
 
-    /// Builds the slots of `stage`. `inherited[i]` are the initial toggles of slot `i` (default if missing)
-    fn levels(&self, stage: usize, inherited: &[Toggles]) -> Vec<LevelSlot> {
+    /// Builds the slots of `stage`. Slot `i` starts dead if `inherited_deaths[i]` is true (alive if missing)
+    fn levels(&self, stage: usize, inherited_deaths: &[bool]) -> Vec<LevelSlot> {
         let levels = levels_per_stage(stage);
         let count = levels.len();
         let split = split(count);
@@ -49,7 +49,8 @@ impl StageManager {
             let x = idx % split.1;
             let y = idx / split.1;
             let t = GridTransform { origin: Vector2::new(w * x as f32, h * y as f32), cell_size: Vector2::new(cell_size, cell_size) };
-            LevelSlot::new(def, LevelState::new(model, def.initial_toggles), t)
+            let death_inherited = inherited_deaths.get(idx).copied().unwrap_or(false);
+            LevelSlot::new(def, LevelState::new(model, def.initial_toggles), t, death_inherited)
         }).collect()
     }
     pub fn draw(&self, d: &mut RaylibDrawHandle, assets: &Assets) {
@@ -59,7 +60,7 @@ impl StageManager {
     pub fn update(&mut self, dt: f32, actions: &[Action]) {
         for action in actions {
             if matches!(action, Action::Reset) {
-                self.levels = self.levels(self.stage, &self.reset_toggles());
+                self.levels = self.levels(self.stage, &self.reset_deaths());
                 return;
             }
         }
@@ -74,7 +75,7 @@ impl StageManager {
         let at_least_one_win = self.levels.iter().any(|ls| matches!(ls.state.status(), LevelStatus::Win));
         if !still_playing && at_least_one_win {
             self.stage += 1;
-            let next_levels = self.levels(self.stage, &self.inherited_toggles(self.stage));
+            let next_levels = self.levels(self.stage, &self.inherited_deaths(self.stage));
             if !next_levels.is_empty() {
                 self.levels = next_levels;
             } else { self.stage -= 1; }
@@ -94,20 +95,23 @@ struct LevelSlot {
     id: usize,
     state: LevelState,
     transform: GridTransform,
-    parent_toggles: Toggles,
+    death_inherited: bool,
     word: Option<&'static str>,
     /// 0 to 1
     reveal_progress: f32,
 }
 
 impl LevelSlot {
-    pub fn new(def: &LevelDef<'static>, state: LevelState, transform: GridTransform) -> Self {
-        println!("INFO: LEVEL: Starting level {} with initial toggles {:?}", def.id, def.initial_toggles);
+    pub fn new(def: &LevelDef<'static>, mut state: LevelState, transform: GridTransform, death_inherited: bool) -> Self {
+        println!("INFO: LEVEL: Starting level {} with initial toggles {:?}, inherited death: {death_inherited}", def.id, def.initial_toggles);
+        if death_inherited {
+            state.inherit_death();
+        }
         Self {
             id: def.id,
             state,
             transform,
-            parent_toggles: def.initial_toggles,
+            death_inherited,
             word: def.message,
             reveal_progress: 0.0,
         }
@@ -144,7 +148,7 @@ impl LevelSlot {
 }
 struct LevelDef<'a> {
     pub id: usize,
-    /// Slot index in the previous stage this level inherits its toggles from
+    /// Slot index in the previous stage. If that slot is dead when the stage advances, this one starts dead
     pub parent: usize,
     pub initial_toggles: Toggles,
     pub message: Option<&'a str>,
@@ -175,5 +179,25 @@ fn levels_per_stage(stage: usize) -> &'static [LevelDef<'static>] {
     match LEVELS_PER_STAGE.get(stage) {
         Some(levels) => levels,
         None => &[],
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::LEVELS_PER_STAGE;
+
+    /// Every parent must exist, and every slot must have a child. Otherwise a won level would have no
+    /// successor, and a stage could consist of inherited deaths only, which R can't reset
+    #[test]
+    fn test_parents_are_valid_and_every_slot_has_a_child() {
+        for (stage, pair) in LEVELS_PER_STAGE.windows(2).enumerate() {
+            let (prev, next) = (pair[0], pair[1]);
+            for (i, def) in next.iter().enumerate() {
+                assert!(def.parent < prev.len(), "stage {}: slot {i} has invalid parent {}", stage + 1, def.parent);
+            }
+            for p in 0..prev.len() {
+                assert!(next.iter().any(|def| def.parent == p), "stage {stage}: slot {p} has no child");
+            }
+        }
     }
 }
