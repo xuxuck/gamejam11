@@ -231,8 +231,7 @@ pub struct EntityModel {
 }
 impl LevelModel {
     pub fn load(idx: usize) -> anyhow::Result<Self> {
-        let path = format!("{}/assets/levels/{idx}.json", env!("CARGO_MANIFEST_DIR"));
-        let text = std::fs::read_to_string(path)?;
+        let text = crate::assets::read_str(&format!("levels/{idx}.json"))?;
         let level: LevelModel = serde_json::from_str(&text)?;
         level.validate().with_context(|| format!("invalid level {idx}"))?;
         Ok(level)
@@ -349,8 +348,7 @@ mod test {
 
     #[test]
     fn test_level_load() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/levels/1.json");
-        let text = std::fs::read_to_string(path).expect("failed to read level file");
+        let text = crate::assets::read_str("levels/1.json").expect("failed to read level file");
         let level: LevelModel = serde_json::from_str(&text).expect("failed to parse level");
 
         assert_eq!(level.level.len(), level.h, "row count != h");

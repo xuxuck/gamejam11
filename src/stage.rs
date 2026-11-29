@@ -94,7 +94,7 @@ impl LevelSlot {
         println!("INFO: LEVEL: Starting level {id} with initial toggles {toggles:?}", );
         Self {
             id,
-            state, // TODO
+            state,
             transform,
             parent_toggles: toggles,
         }

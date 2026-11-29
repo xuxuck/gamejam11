@@ -9,8 +9,10 @@ pub struct SpriteSheet {
 }
 
 impl SpriteSheet {
-    pub fn load(rl: &mut RaylibHandle, thread: &RaylibThread, path: &str, tile_w: u32, tile_h: u32) -> anyhow::Result<Self> {
-        let texture = rl.load_texture(thread, path).context("Failed to load spritesheet")?;
+    /// Loads a sprite sheet from PNG bytes
+    pub fn load(rl: &mut RaylibHandle, thread: &RaylibThread, png: &[u8], tile_w: u32, tile_h: u32) -> anyhow::Result<Self> {
+        let image = Image::load_image_from_mem(".png", png).context("Failed to decode spritesheet")?;
+        let texture = rl.load_texture_from_image(thread, &image).context("Failed to load spritesheet")?;
         texture.set_texture_filter(thread, TextureFilter::TEXTURE_FILTER_POINT);
         let cols = texture.width() as u32 / tile_w;
         Ok(Self { texture, tile_w: tile_w as f32, tile_h: tile_h as f32, cols })
