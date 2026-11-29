@@ -30,9 +30,8 @@
       "state": "inactive"
     },
     "b": {
-      "type": "barrier",
-      "color": "blue",
-      "state": "inactive"
+      "type": "button",
+      "color": "blue"
     },
     "B": {
       "type": "barrier",

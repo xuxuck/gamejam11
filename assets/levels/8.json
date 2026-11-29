@@ -1,0 +1,95 @@
+{
+  "w": 12,
+  "h": 9,
+  "entities": {
+    "p": {
+      "type": "player",
+      "orientation": "up"
+    },
+    "w": {
+      "type": "wall"
+    },
+    "e": {
+      "type": "exit",
+      "orientation": "right"
+    },
+    "E": {
+      "type": "exit",
+      "orientation": "up"
+    },
+    "D": {
+      "type": "exit",
+      "orientation": "down"
+    },
+    "k": {
+      "type": "box"
+    },
+    "r": {
+      "type": "button",
+      "color": "red"
+    },
+    "R": {
+      "type": "barrier",
+      "color": "red",
+      "state": "inactive"
+    },
+    "S": {
+      "type": "spikes",
+      "color": "red",
+      "state": "active"
+    },
+    "b": {
+      "type": "button",
+      "color": "blue"
+    },
+    "B": {
+      "type": "barrier",
+      "color": "blue",
+      "state": "inactive"
+    },
+    "L": {
+      "type": "spikes",
+      "color": "blue",
+      "state": "inactive"
+    },
+    "g": {
+      "type": "button",
+      "color": "green"
+    },
+    "G": {
+      "type": "spikes",
+      "color": "green",
+      "state": "inactive"
+    },
+    "T": {
+      "type": "barrier",
+      "color": "green",
+      "state": "inactive"
+    },
+    "y": {
+      "type": "button",
+      "color": "yellow"
+    },
+    "Y": {
+      "type": "barrier",
+      "color": "yellow",
+      "state": "inactive"
+    },
+    "Z": {
+      "type": "spikes",
+      "color": "yellow",
+      "state": "inactive"
+    }
+  },
+  "level": [
+    "wEwwwEwwwwww",
+    "w  BwL B T w",
+    "w Zkw  B T w",
+    "w wRw wwGwkw",
+    "www pkRw   w",
+    "wEwPwLww  bw",
+    "w  kw  wS Yw",
+    "w  g w wS  e",
+    "wwwwwwDwwwww"
+  ]
+}
