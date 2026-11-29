@@ -125,7 +125,12 @@ impl LevelSlot {
                 height,
                 Color::WHITE.alpha(self.reveal_progress),
             );
-            draw_centered(d, word, width / 2, height / 2, 40, Color::BLACK.alpha(self.reveal_progress));
+            let fs = 40;
+            draw_centered(d, word,
+                          self.transform.origin.x as i32 + width / 2,
+                          self.transform.origin.y as i32 + (height - fs) / 2,
+                          fs, Color::BLACK.alpha(self.reveal_progress),
+            );
         }
     }
 
