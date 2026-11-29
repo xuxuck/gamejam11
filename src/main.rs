@@ -21,6 +21,24 @@ fn main() -> anyhow::Result<()> {
     // TODO: enable before shipping
     // rl.toggle_borderless_windowed();
 
+    let audio = RaylibAudio::init_audio_device().ok();
+    let track_bytes = crate::assets::read("audio/main_theme.mp3")?;
+    let track = match &audio {
+        Some(audio) => {
+            // raylib expects the file type with a leading dot
+            let mut track = audio.new_music_from_memory(".mp3", &track_bytes)?;
+            track.set_looping(true);
+            track.play_stream();
+            Some(track)
+        }
+        None => {
+            eprintln!("WARNING: AUDIO: no audio device, continuing without sound");
+            None
+        }
+    };
+
+
+
     let assets = Assets::load(&mut rl, &thread)?;
 
     rl.set_target_fps(60);
@@ -31,6 +49,9 @@ fn main() -> anyhow::Result<()> {
     };
 
     while !rl.window_should_close() {
+        if let Some(track) = &track {
+            track.update_stream();
+        }
         let messages = poll(&rl);
         state.update(rl.get_frame_time(), &messages);
         let mut d = rl.begin_drawing(&thread);
