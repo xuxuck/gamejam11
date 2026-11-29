@@ -48,7 +48,14 @@ impl StageManager {
         levels.iter().zip(models).enumerate().map(|(idx, (def, model))| {
             let x = idx % split.1;
             let y = idx / split.1;
-            let t = GridTransform { origin: Vector2::new(w * x as f32, h * y as f32), cell_size: Vector2::new(cell_size, cell_size) };
+            // Center the level in its slot: split the unused space evenly on both sides
+            let level_w = model.width() as f32 * cell_size;
+            let level_h = model.height() as f32 * cell_size;
+            let origin = Vector2::new(
+                (w * x as f32 + (w - level_w) / 2.0).floor(),
+                (h * y as f32 + (h - level_h) / 2.0).floor(),
+            );
+            let t = GridTransform { origin, cell_size: Vector2::new(cell_size, cell_size) };
             let death_inherited = inherited_deaths.get(idx).copied().unwrap_or(false);
             LevelSlot::new(def, LevelState::new(model, def.initial_toggles), t, death_inherited)
         }).collect()
