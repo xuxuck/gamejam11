@@ -9,8 +9,8 @@ use serde::Deserialize;
 use std::collections::HashMap;
 
 pub struct LevelState {
-    cells_x: usize,
-    cells_y: usize,
+    pub cells_x: usize,
+    pub cells_y: usize,
     tiles: Vec<Tile>,
     entities: Vec<Entity>,
     status: LevelStatus,

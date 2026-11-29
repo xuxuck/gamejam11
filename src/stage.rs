@@ -1,7 +1,7 @@
-use crate::Action;
 use crate::assets::Assets;
 use crate::grid::GridTransform;
 use crate::level::{LevelModel, LevelState, LevelStatus, Toggles};
+use crate::{Action, draw_centered};
 use raylib::prelude::*;
 
 pub struct StageManager {
@@ -50,7 +50,7 @@ impl StageManager {
             let y = idx / split.1;
             let t = GridTransform { origin: Vector2::new(w * x as f32, h * y as f32), cell_size: Vector2::new(cell_size, cell_size) };
             let toggles = inherited.get(idx).copied().unwrap_or_default();
-            LevelSlot::new(def.id, LevelState::new(model, toggles), t, toggles)
+            LevelSlot::new(def, LevelState::new(model, toggles), t, toggles)
         }).collect()
     }
     pub fn draw(&self, d: &mut RaylibDrawHandle, assets: &Assets) {
@@ -96,24 +96,44 @@ struct LevelSlot {
     state: LevelState,
     transform: GridTransform,
     parent_toggles: Toggles,
+    word: Option<&'static str>,
+    /// 0 to 1
+    reveal_progress: f32,
 }
 
 impl LevelSlot {
-    pub fn new(id: usize, state: LevelState, transform: GridTransform, toggles: Toggles) -> Self {
-        println!("INFO: LEVEL: Starting level {id} with initial toggles {toggles:?}", );
+    pub fn new(def: &LevelDef<'static>, state: LevelState, transform: GridTransform, toggles: Toggles) -> Self {
+        println!("INFO: LEVEL: Starting level {} with initial toggles {toggles:?}", def.id);
         Self {
-            id,
+            id: def.id,
             state,
             transform,
             parent_toggles: toggles,
+            word: def.message,
+            reveal_progress: 0.0,
         }
     }
     pub fn draw(&self, d: &mut RaylibDrawHandle, assets: &Assets) {
         self.state.draw(d, &self.transform, assets);
+        if let Some(word) = self.word {
+            let width = (self.transform.cell_size.x * self.state.cells_x as f32) as i32;
+            let height = (self.transform.cell_size.y * self.state.cells_y as f32) as i32;
+            d.draw_rectangle(
+                self.transform.origin.x as i32,
+                self.transform.origin.y as i32,
+                width,
+                height,
+                Color::WHITE.alpha(self.reveal_progress),
+            );
+            draw_centered(d, word, width / 2, height / 2, 40, Color::BLACK.alpha(self.reveal_progress));
+        }
     }
 
     pub fn update(&mut self, dt: f32, actions: &[Action]) {
         self.state.update(dt, actions);
+        if matches!(self.state.status(), LevelStatus::Win) && self.word.is_some() {
+            self.reveal_progress = (self.reveal_progress + dt / 4.0).clamp(0.0, 1.0);
+        }
     }
 
     pub fn busy(&self) -> bool { self.state.busy() }
