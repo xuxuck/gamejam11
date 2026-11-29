@@ -10,7 +10,6 @@ use crate::stage::StageManager;
 use assets::Assets;
 use raylib::prelude::*;
 const TITLE: &str = "Butterfly Solution";
-const PAUSE: &str = "Pause";
 const FONT_SIZE: i32 = 40;
 fn main() -> anyhow::Result<()> {
     let (mut rl, thread) = init()

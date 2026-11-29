@@ -95,19 +95,46 @@ impl LevelState {
         });
 
         if matches!(self.status, LevelStatus::Dead) {
-            let rectangle_height = 3.0 * t.cell_size.y;
-            let height = t.cell_size.y * self.cells_y as f32;
-            let width = (t.cell_size.x * self.cells_x as f32) as i32;
-            d.draw_rectangle(
-                t.origin.x as i32,
-                (t.origin.y + (height - rectangle_height) / 2.0) as i32,
-                width,
-                rectangle_height as i32, Color::BLACK.alpha(0.75),
-            );
-            let death_font_size = 80;
-            draw_centered(d, "You Died.", width / 2, (height as i32 - death_font_size) / 2, death_font_size, Color::RED);
-            draw_centered(d, "Press R to retry", width / 2, height as i32 / 2 + death_font_size, death_font_size / 2, Color::WHITE.alpha(0.75 + 0.25 * (d.get_time() / 0.4).sin() as f32));
+            self.draw_death_overlay(d, t);
         }
+    }
+
+    /// Banner with "You Died." and a retry hint, scaled to fit the level and centered on it
+    fn draw_death_overlay(&self, d: &mut RaylibDrawHandle, t: &GridTransform) {
+        const TITLE: &str = "You Died.";
+        const HINT: &str = "Press R to retry";
+        const MAX_TITLE_SIZE: i32 = 80;
+        const MIN_TITLE_SIZE: i32 = 20; // hint is half of this, raylib's default font gets unreadable below 10
+
+        let width = t.cell_size.x * self.cells_x as f32;
+        let height = t.cell_size.y * self.cells_y as f32;
+
+        // Scale both lines by the same factor so the wider one takes up at most 80% of the level width
+        let widest = d.measure_text(TITLE, MAX_TITLE_SIZE).max(d.measure_text(HINT, MAX_TITLE_SIZE / 2)) as f32;
+        let scale = (0.8 * width / widest).min(1.0);
+        let title_size = ((MAX_TITLE_SIZE as f32 * scale) as i32).max(MIN_TITLE_SIZE);
+        let hint_size = title_size / 2;
+
+        // Banner height follows the text, not the cell size
+        let padding = title_size / 2;
+        let gap = title_size / 4;
+        let banner_height = (padding + title_size + gap + hint_size + padding) as f32;
+
+        let center_x = (t.origin.x + width / 2.0) as i32;
+        let banner_y = t.origin.y + (height - banner_height) / 2.0;
+        d.draw_rectangle(
+            t.origin.x as i32,
+            banner_y as i32,
+            width as i32,
+            banner_height as i32,
+            Color::BLACK.alpha(0.75),
+        );
+
+        let title_y = banner_y as i32 + padding;
+        let hint_y = title_y + title_size + gap;
+        let pulse = 0.75 + 0.25 * (d.get_time() / 0.4).sin() as f32;
+        draw_centered(d, TITLE, center_x, title_y, title_size, Color::RED);
+        draw_centered(d, HINT, center_x, hint_y, hint_size, Color::WHITE.alpha(pulse));
     }
 
     pub fn busy(&self) -> bool { self.entities.iter().any(|e| e.is_moving()) }
