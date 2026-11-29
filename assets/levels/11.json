@@ -1,0 +1,27 @@
+{
+  "w": 3,
+  "h": 8,
+  "entities": {
+    "p": {
+      "type": "player",
+      "orientation": "up"
+    },
+    "w": {
+      "type": "wall"
+    },
+    "e": {
+      "type": "exit",
+      "orientation": "top"
+    }
+  },
+  "level": [
+    "wew",
+    "w w",
+    "w w",
+    "w w",
+    "w w",
+    "w w",
+    "wpw",
+    "www"
+  ]
+}
