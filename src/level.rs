@@ -22,6 +22,9 @@ pub enum LevelStatus { Playing, Dead, Win }
 
 #[derive(Default, Copy, Clone)]
 pub struct Toggles(u8);
+impl Toggles {
+    pub const fn from(value: u8) -> Self { Self(value) }
+}
 
 /// Prints the bits as binary, e.g. `Toggles(0b0101)`. Bit order: blue, red, green, yellow (MSB to LSB)
 impl std::fmt::Debug for Toggles {

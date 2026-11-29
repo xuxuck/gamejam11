@@ -49,8 +49,7 @@ impl StageManager {
             let x = idx % split.1;
             let y = idx / split.1;
             let t = GridTransform { origin: Vector2::new(w * x as f32, h * y as f32), cell_size: Vector2::new(cell_size, cell_size) };
-            let toggles = inherited.get(idx).copied().unwrap_or_default();
-            LevelSlot::new(def, LevelState::new(model, toggles), t, toggles)
+            LevelSlot::new(def, LevelState::new(model, def.initial_toggles), t)
         }).collect()
     }
     pub fn draw(&self, d: &mut RaylibDrawHandle, assets: &Assets) {
@@ -102,13 +101,13 @@ struct LevelSlot {
 }
 
 impl LevelSlot {
-    pub fn new(def: &LevelDef<'static>, state: LevelState, transform: GridTransform, toggles: Toggles) -> Self {
-        println!("INFO: LEVEL: Starting level {} with initial toggles {toggles:?}", def.id);
+    pub fn new(def: &LevelDef<'static>, state: LevelState, transform: GridTransform) -> Self {
+        println!("INFO: LEVEL: Starting level {} with initial toggles {:?}", def.id, def.initial_toggles);
         Self {
             id: def.id,
             state,
             transform,
-            parent_toggles: toggles,
+            parent_toggles: def.initial_toggles,
             word: def.message,
             reveal_progress: 0.0,
         }
@@ -147,23 +146,30 @@ struct LevelDef<'a> {
     pub id: usize,
     /// Slot index in the previous stage this level inherits its toggles from
     pub parent: usize,
+    pub initial_toggles: Toggles,
     pub message: Option<&'a str>,
 }
 impl LevelDef<'static> {
-    pub const fn new(parent: usize, id: usize) -> Self {
-        Self { id, parent, message: None }
+    pub const fn new(parent: usize, id: usize, toggles: u8) -> Self {
+        Self { id, parent, initial_toggles: Toggles::from(toggles), message: None }
     }
 
-    pub const fn new_with_message(parent: usize, id: usize, message: &'static str) -> Self {
-        Self { id, parent, message: Some(message) }
+    pub const fn new_with_message(parent: usize, id: usize, toggles: u8, message: &'static str) -> Self {
+        Self { id, parent, initial_toggles: Toggles::from(toggles), message: Some(message) }
     }
 }
-const LEVELS_PER_STAGE: [&[LevelDef]; 5] = [
-    &[LevelDef::new(0, 1)],
-    &[LevelDef::new(0, 2)],
-    &[LevelDef::new(0, 3)],
-    &[LevelDef::new(0, 4)],
-    &[LevelDef::new(0, 5)]
+
+// blue, red, green, yellow
+const LEVELS_PER_STAGE: [&[LevelDef]; 7] = [
+    &[LevelDef::new(0, 1, 0)],
+    &[LevelDef::new(0, 2, 0)],
+    &[LevelDef::new(0, 3, 0)],
+    &[LevelDef::new(0, 4, 0)],
+    &[LevelDef::new(0, 5, 0b1010), LevelDef::new(0, 5, 0b0110)],
+    &[LevelDef::new(0, 7, 0b1000), LevelDef::new(1, 6, 0b0100),
+        LevelDef::new(0, 7, 0b1011), LevelDef::new(1, 7, 0b0100)],
+    &[LevelDef::new(0, 8, 0b1110), LevelDef::new(1, 10, 0b0100), LevelDef::new(0, 8, 0b1100), LevelDef::new(1, 10, 0b0000),
+        LevelDef::new(2, 8, 0b1011), LevelDef::new(3, 8, 0b0100), LevelDef::new(2, 8, 0b1111), LevelDef::new(3, 9, 0b0100)]
 ];
 fn levels_per_stage(stage: usize) -> &'static [LevelDef<'static>] {
     match LEVELS_PER_STAGE.get(stage) {
