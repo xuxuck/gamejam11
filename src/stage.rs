@@ -179,7 +179,7 @@ const LEVELS_PER_STAGE: [&[LevelDef]; 7] = [
     &[LevelDef::new(0, 5, 0b1010), LevelDef::new(0, 5, 0b0110)],
     &[LevelDef::new(0, 7, 0b1000), LevelDef::new(1, 6, 0b0100),
         LevelDef::new(0, 7, 0b1011), LevelDef::new(1, 7, 0b0100)],
-    &[LevelDef::new_with_message(0, 8, 0b1110, "Within\n\n\nOf"), LevelDef::new_with_message(1, 10, 0b0100, "The\n\n\nAll"), LevelDef::new_with_message(0, 8, 0b1100, "Vast\nPossible"), LevelDef::new_with_message(1, 10, 0b0000, "Infinity\n\n\nWorlds"),
+    &[LevelDef::new_with_message(0, 8, 0b1110, "Within\n\n\nOf"), LevelDef::new_with_message(1, 10, 0b0100, "The\n\n\nAll"), LevelDef::new_with_message(0, 8, 0b1100, "Vast\n\n\nPossible"), LevelDef::new_with_message(1, 10, 0b0000, "Infinity\n\n\nWorlds"),
         LevelDef::new_with_message(2, 8, 0b1011, "We\n\n\nAnswer"), LevelDef::new_with_message(3, 8, 0b0100, "Will\n\n\nFor"), LevelDef::new_with_message(2, 8, 0b1111, "Find\n\n\nHumanities"), LevelDef::new_with_message(3, 9, 0b0100, "The\n\n\nSurvival")]
 ];
 fn levels_per_stage(stage: usize) -> &'static [LevelDef<'static>] {
