@@ -133,13 +133,13 @@ impl LevelSlot {
                 self.transform.origin.y as i32,
                 width,
                 height,
-                Color::WHITE.alpha(self.reveal_progress),
+                Color::BLACK.alpha(self.reveal_progress),
             );
             let fs = 40;
             draw_centered(d, word,
                           self.transform.origin.x as i32 + width / 2,
                           self.transform.origin.y as i32 + (height - fs) / 2,
-                          fs, Color::BLACK.alpha(self.reveal_progress),
+                          fs, Color::WHITE.alpha(self.reveal_progress),
             );
         }
     }
