@@ -103,7 +103,7 @@ impl LevelState {
 
     /// Banner with "You Died." and a retry hint, scaled to fit the level and centered on it
     fn draw_death_overlay(&self, d: &mut RaylibDrawHandle, t: &GridTransform) {
-        const TITLE: &str = "You Died.";
+        const TITLE: &str = "Terminated.";
         let hint = if self.death_inherited { "Lost in an earlier stage" } else { "Press R to retry" };
         const MAX_TITLE_SIZE: i32 = 80;
         const MIN_TITLE_SIZE: i32 = 20; // hint is half of this, raylib's default font gets unreadable below 10
