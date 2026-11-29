@@ -93,12 +93,11 @@ impl GameState {
                 let width = self.stage.width() as i32;
                 draw_centered(d, TITLE, width / 2, 200, FONT_SIZE * 2, Color::WHITE);
                 draw_centered(d, "Press Space to start", width / 2, 300, FONT_SIZE, Color::WHITE.alpha(0.75 + 0.25 * (d.get_time() / 0.25).sin() as f32));
-                //d.draw_text(TITLE, (width - self.title_width) / 2, 200, FONT_SIZE, Color::WHITE);
                 d.draw_text("Controlls:", width / 4, 400, FONT_SIZE, Color::WHITE);
                 d.draw_text("    Move: A W S D", width / 4, 440, FONT_SIZE, Color::WHITE);
                 d.draw_text("    Play/Pause: ESC", width / 4, 480, FONT_SIZE, Color::WHITE);
-
                 d.draw_text("    Retry Stage: R", width / 4, 520, FONT_SIZE, Color::WHITE);
+                d.draw_text("    Exit: Alt + F4", width / 4, 520, FONT_SIZE, Color::WHITE);
             }
             GameStatus::Playing => self.stage.draw(d, assets),
             GameStatus::Pause => {
