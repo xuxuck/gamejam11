@@ -18,15 +18,15 @@ fn main() -> anyhow::Result<()> {
         .build();
     rl.set_exit_key(None);
     // TODO: enable before shipping
-    // rl.toggle_borderless_windowed();
+    rl.toggle_borderless_windowed();
 
     let audio = RaylibAudio::init_audio_device().ok();
-    let track_bytes = crate::assets::read("audio/main_theme.mp3")?;
+    let track_bytes = assets::read("audio/main_theme.mp3")?;
     let track = match &audio {
         Some(audio) => {
-            // raylib expects the file type with a leading dot
             let mut track = audio.new_music_from_memory(".mp3", &track_bytes)?;
             track.set_looping(true);
+            track.set_volume(0.5);
             track.play_stream();
             Some(track)
         }
