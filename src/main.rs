@@ -97,7 +97,7 @@ impl GameState {
                 d.draw_text("    Move: A W S D", width / 4, 440, FONT_SIZE, Color::WHITE);
                 d.draw_text("    Play/Pause: ESC", width / 4, 480, FONT_SIZE, Color::WHITE);
                 d.draw_text("    Retry Stage: R", width / 4, 520, FONT_SIZE, Color::WHITE);
-                d.draw_text("    Exit: Alt + F4", width / 4, 520, FONT_SIZE, Color::WHITE);
+                d.draw_text("    Exit: Alt + F4", width / 4, 560, FONT_SIZE, Color::WHITE);
             }
             GameStatus::Playing => self.stage.draw(d, assets),
             GameStatus::Pause => {
